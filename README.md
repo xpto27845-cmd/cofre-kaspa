@@ -13,7 +13,7 @@ O saldo fica em uma saída do cofre (UTXO). Cada movimentação parcial cria uma
 | Troca da hot | Cold mestre | Instala uma nova chave hot, preserva o orçamento usado e mantém o saldo no cofre, descontada a taxa. |
 | Resgate de emergência | Cold mestre | Pode ser acionado sem espera. O saldo, descontada a taxa, só pode ir ao endereço fixado na criação do cofre. |
 
-A v1 repõe o orçamento após um intervalo de inatividade do cofre, medido pelo [DAA da Kaspa](https://docs.kaspa.org/programmability/silverscript). A simulação usa 24 horas. Qualquer movimentação que recrie a saída do cofre, inclusive a troca da hot, reinicia a contagem.
+O protótipo repõe o orçamento após um intervalo de inatividade do cofre, medido pelo [DAA da Kaspa](https://docs.kaspa.org/programmability/silverscript). A simulação usa 24 horas. Qualquer movimentação que recrie a saída do cofre, inclusive a troca da hot, reinicia a contagem.
 
 ## Experimente no navegador
 
@@ -40,4 +40,4 @@ Os valores do contrato são em sompi. O exemplo usa um limite de 100 KAS, interv
 
 ## Estado do projeto
 
-O contrato compila e os fluxos do simulador foram exercitados no navegador. Falta validar o contrato com transações, incluindo as recusas por excesso de limite, chave antiga e alteração do endereço de emergência. A integração com o KasSigner/M5Stack também está pendente. Esta versão é de laboratório, sem fundos reais.
+O contrato compila e os fluxos do simulador foram exercitados no navegador. Falta validar o contrato com transações, incluindo as recusas por excesso de limite, chave antiga e alteração do endereço de emergência. A integração com o KasSigner/M5Stack também está pendente. O projeto está em fase de protótipo, sem lançamento. Se publicarmos uma primeira versão numerada para testes, usaremos a série `0.x`, conforme o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
