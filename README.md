@@ -2,6 +2,12 @@
 
 Protótipo de uma carteira Kaspa com orçamento de gastos para a chave do dia a dia, aprovação por uma chave mestre offline e resgate imediato para um endereço de emergência predefinido.
 
+## Como este projeto está sendo desenvolvido
+
+Estou desenvolvendo este protótipo com IA, em um processo de *vibe coding*. Eu defino a ideia e as regras do cofre, experimento os fluxos no navegador e dou feedback. Uso o Codex para me ajudar a escrever o contrato e a interface, documentar as decisões e executar verificações. Estou aprendendo sobre SilverScript e desenvolvimento de software ao longo do projeto.
+
+O código gerado com apoio de IA ainda precisa de revisão técnica e validação com transações antes de uso com KAS reais.
+
 ## Como funciona
 
 O saldo fica em uma saída do cofre (UTXO). Cada movimentação parcial cria uma nova saída com as mesmas regras e o estado atualizado. O contrato controla quais chaves podem gastar e para onde cada movimentação pode enviar o saldo.
