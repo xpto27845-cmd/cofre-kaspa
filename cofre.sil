@@ -1,0 +1,85 @@
+pragma silverscript ^0.1.0;
+
+// Lab prototype. Track this vault as one UTXO with a single successor.
+// Amounts are in sompi. The reset wait is measured in relative DAA units.
+contract SpendingVault(
+    pubkey initialHot,
+    pubkey coldKey,
+    pubkey emergencyDestination,
+    int dailyLimit,
+    int resetDaa,
+    int maxFee
+) {
+    pubkey hot = initialHot;
+    int used = 0;
+
+    entry spend(byte[65] hotSig, bool reset) {
+        require(hot != coldKey);
+        require(tx.outputs.length == 2);
+        int alreadyUsed = used;
+        if (reset) {
+            require(this.ageDaa >= resetDaa);
+            alreadyUsed = 0;
+        }
+        int debit = paymentAndFee();
+        require(debit <= dailyLimit - alreadyUsed);
+        validateOutputState(1, State { hot: hot, used: alreadyUsed + debit });
+        signAll(hotSig, hot);
+    }
+
+    entry approve(byte[65] hotSig, byte[65] coldSig) {
+        require(hot != coldKey);
+        require(tx.outputs.length == 1 || tx.outputs.length == 2);
+        int debit = paymentAndFee();
+        if (tx.outputs.length == 2) {
+            int nextUsed = dailyLimit;
+            if (debit < dailyLimit - used) {
+                nextUsed = used + debit;
+            }
+            validateOutputState(1, State { hot: hot, used: nextUsed });
+        }
+        signAll(hotSig, hot);
+        signAll(coldSig, coldKey);
+    }
+
+    entry rotateHot(byte[65] coldSig, pubkey newHot) {
+        require(newHot != hot && newHot != coldKey);
+        require(tx.inputs.length == 1 && tx.outputs.length == 1);
+        int remainder = tx.outputs[0].value;
+        require(remainder > 0);
+        checkFee(tx.inputs[this.activeInputIndex].value - remainder);
+        validateOutputState(0, State { hot: newHot, used: used });
+        signAll(coldSig, coldKey);
+    }
+
+    entry emergency(byte[65] coldSig) {
+        require(tx.outputs.length == 1);
+        byte[36] destination = new ScriptPubKeyP2PK(emergencyDestination);
+        require(tx.outputs[0].scriptPubKey == byte[](destination));
+        int debit = paymentAndFee();
+        require(debit > 0);
+        signAll(coldSig, coldKey);
+    }
+
+    function paymentAndFee() : int {
+        require(tx.inputs.length == 1);
+        int payment = tx.outputs[0].value;
+        require(payment > 0);
+        int debit = tx.inputs[this.activeInputIndex].value;
+        if (tx.outputs.length == 2) {
+            require(tx.outputs[1].value > 0);
+            debit = debit - tx.outputs[1].value;
+        }
+        checkFee(debit - payment);
+        return(debit);
+    }
+
+    function checkFee(int fee) {
+        require(fee >= 0 && fee <= maxFee);
+    }
+
+    function signAll(byte[65] signature, pubkey key) {
+        require(unsigned(signature[64]) == 1);
+        require(checkSig(sig(signature), key));
+    }
+}

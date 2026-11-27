@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cofre Kaspa</title>
+<style>
+:root{color-scheme:dark;--bg:#101419;--panel:#181e25;--line:#303c46;--text:#f2f6fc;--muted:#adb9c7;--mint:#81e4c8;--ink:#102b24}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:1rem/1.5 system-ui,sans-serif}
+main{width:min(1040px,100% - 40px);margin:auto;padding:48px 0 60px}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px}
+h1,h2,p{margin:0}h1{font-size:clamp(2rem,6vw,3rem);letter-spacing:-.055em;line-height:1.12}
+h2{font-size:1.22rem;letter-spacing:-.02em}.subtitle{color:var(--muted);margin-top:8px}
+.tag{color:var(--mint);border:1px solid #38675c;background:#1a302e;padding:5px 12px;border-radius:100px;font-size:.875rem}
+.summary{margin:25px 0 16px;padding:24px;background:#172b29;border:1px solid #366056;border-radius:18px}
+.summary p{color:#b6d6cf}.balance{font-size:clamp(2.25rem,7vw,3.5rem);font-weight:700;letter-spacing:-.06em;font-variant-numeric:tabular-nums}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+.stat,.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+.stat span{display:block;color:var(--muted);font-size:.875rem;margin-bottom:4px}
+.stat strong{font-size:1.05rem}
+.grid{display:grid;grid-template-columns:1.18fr 1fr;gap:16px;align-items:start}
+.stack{display:grid;gap:16px}.hint,.empty{color:var(--muted);font-size:.94rem}
+.panel>p{margin-top:6px}
+form{margin-top:15px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{display:block;font-size:.93rem;font-weight:600}
+input:not([type=checkbox]){margin-top:5px;width:100%;padding:9px 11px;background:var(--bg);color:var(--text);font:inherit;border:1px solid #465461;border-radius:8px}
+.check{display:flex;align-items:center;gap:9px;margin:13px 0}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--mint);margin:0;flex:none}
+button{cursor:pointer;border-radius:8px;padding:9px 13px;color:var(--text);border:1px solid #465461;background:transparent;font:600 .94rem/1.5 system-ui,sans-serif}
+button.primary{background:var(--mint);color:var(--ink);border-color:var(--mint)}
+button:hover:not(:disabled){filter:brightness(1.18)}button:disabled{opacity:.49;cursor:default}
+:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+#notice{min-height:1.5em;margin-top:10px;color:var(--mint)}
+#notice.error{color:#ffb4ac}
+ol{padding:0;margin:10px 0 0;list-style:none}
+li{padding:10px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+li small{display:block;color:var(--muted);font-size:.875rem}
+@media(max-width:670px){main{width:calc(100% - 24px);padding-top:24px}.grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr;gap:7px}.stat{padding:10px 14px}.stat span{margin-bottom:0}}
+@media(max-width:385px){.fields{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div><h1>Cofre Kaspa</h1><p class="subtitle">Pratique pagamentos, troca da hot e resgate com saldo fictício.</p></div>
+<span class="tag">Modo simulação</span>
+</header>
+<section class="summary" aria-labelledby="balance-label">
+<p id="balance-label">Saldo no cofre</p><div class="balance" id="balance">1.000 KAS</div>
+</section>
+<section class="stats" aria-label="Regras do cofre">
+<div class="stat"><span>Orçamento diário da hot</span><strong id="available">100 KAS de 100 KAS</strong></div>
+<div class="stat"><span>Reposição do orçamento</span><strong id="cooldown">Orçamento completo</strong></div>
+<div class="stat"><span>Chave hot ativa</span><strong id="hot-key">Hot 1</strong></div>
+</section>
+<div class="grid">
+<div class="stack">
+<section class="panel" aria-labelledby="payment-title">
+<h2 id="payment-title">Fazer um saque</h2>
+<p class="hint" id="payment-detail">A hot assina sozinha dentro do orçamento disponível. Acima dele, a cold mestre também assina. A taxa fictícia de 0,01 KAS conta no orçamento.</p>
+<form id="payment" aria-describedby="payment-detail">
+<div class="fields">
+<label for="amount">Valor em KAS<input id="amount" inputmode="decimal" value="80" required></label>
+<label for="recipient">Destino de exemplo<input id="recipient" required maxlength="60" value="Minha carteira"></label>
+</div>
+<label class="check"><input type="checkbox" id="approval">Simular aprovação da cold</label>
+<button type="submit" class="primary">Simular saque</button>
+</form>
+</section>
+<section class="panel" aria-labelledby="cold-title">
+<h2 id="cold-title">Ações da cold mestre</h2>
+<p class="hint">A troca desativa a hot anterior e preserva o orçamento já usado. O resgate é imediato e só envia para o endereço de emergência fixo.</p>
+<p class="hint">Destino fixo na simulação <strong>Carteira de emergência</strong></p>
+<div class="actions"><button type="button" id="rotate">Simular troca da hot</button><button type="button" id="recover">Simular resgate</button></div>
+</section>
+<p id="notice" role="status" aria-live="polite"></p>
+</div>
+<div class="stack">
+<section class="panel" aria-labelledby="clock-title">
+<h2 id="clock-title">Relógio da simulação</h2>
+<p class="hint" id="clock">Abertura do cofre · 0 h decorridas</p>
+<div class="actions"><button type="button" id="advance">Avançar 24 h</button><button type="button" id="reset">Reiniciar teste</button></div>
+</section>
+<section class="panel" aria-labelledby="history-title">
+<h2 id="history-title">Atividade</h2>
+<p class="empty" id="empty">Os saques simulados vão aparecer aqui.</p>
+<ol id="history"></ol>
+</section>
+</div>
+</div>
+</main>
+<script>
+'use strict';
+
+const SOMPI = 100_000_000n;
+const LIMIT = 100n * SOMPI;
+const FEE = 1_000_000n;
+const WINDOW_HOURS = 24;
+const numberFormat = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 8 });
+
+const byId = (id) => document.getElementById(id);
+const form = byId('payment');
+const amountInput = byId('amount');
+const recipientInput = byId('recipient');
+const approvalInput = byId('approval');
+const recoverButton = byId('recover');
+const rotateButton = byId('rotate');
+const history = byId('history');
+const notice = byId('notice');
+
+let balance;
+let hour;
+let lastMove;
+let used;
+let hotNumber;
+
+function formatKas(sompi) {
+    return numberFormat.format(Number(sompi) / Number(SOMPI)) + ' KAS';
+}
+
+function parseAmount(text) {
+    const match = text.trim().match(/^(\d{1,12})(?:[,.](\d{1,8}))?$/);
+    if (!match) return 0n;
+    return BigInt(match[1]) * SOMPI + BigInt((match[2] || '').padEnd(8, '0'));
+}
+
+function hoursUntilReset() {
+    return Math.max(0, lastMove + WINDOW_HOURS - hour);
+}
+
+function availableBudget() {
+    return hoursUntilReset() === 0 ? LIMIT : LIMIT - used;
+}
+
+function render() {
+    const wait = hoursUntilReset();
+    byId('balance').textContent = formatKas(balance);
+    byId('available').textContent = formatKas(availableBudget()) + ' de ' + formatKas(LIMIT);
+    byId('cooldown').textContent = used > 0n && wait > 0
+        ? 'Após ' + wait + ' h sem movimentar o cofre' : 'Orçamento completo';
+    byId('hot-key').textContent = 'Hot ' + hotNumber;
+    byId('clock').textContent = hour === 0 ? 'Abertura do cofre · 0 h decorridas' :
+        hour + ' h desde a abertura do cofre';
+    recoverButton.disabled = balance <= FEE;
+    rotateButton.disabled = balance <= FEE;
+    byId('empty').hidden = history.childElementCount > 0;
+    form.querySelector('button[type="submit"]').disabled = balance <= FEE;
+}
+
+function announce(message, isError = false) {
+    notice.textContent = message;
+    notice.classList.toggle('error', isError);
+}
+
+function record(title, detail) {
+    const item = document.createElement('li');
+    const meta = document.createElement('small');
+    item.textContent = title;
+    meta.textContent = detail + ' · ' + hour + ' h desde a abertura';
+    item.append(meta);
+    history.prepend(item);
+}
+
+form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const amount = parseAmount(amountInput.value);
+    const destination = recipientInput.value.trim();
+    const approved = approvalInput.checked;
+
+    if (amount <= 0n) {
+        announce('Digite um valor maior que zero, como 80 ou 12,50.', true);
+        return;
+    }
+    if (!destination) {
+        announce('Digite um nome para o destino de exemplo.', true);
+        return;
+    }
+    const debit = amount + FEE;
+    if (!approved && debit > availableBudget()) {
+        announce('O valor mais a taxa ultrapassa o orçamento da hot. Simule a aprovação da cold para continuar.', true);
+        return;
+    }
+    if (debit > balance) {
+        announce('O saldo precisa cobrir o valor do saque e a taxa simulada.', true);
+        return;
+    }
+    if (!approved && debit === balance) {
+        announce('Esvaziar o cofre exige segunda aprovação ou recuperação.', true);
+        return;
+    }
+
+    if (!approved && hoursUntilReset() === 0) used = 0n;
+    used = used + debit < LIMIT ? used + debit : LIMIT;
+    balance -= debit;
+    lastMove = hour;
+    record('Saque de ' + formatKas(amount) + ' para ' + destination,
+        approved ? 'Duas chaves · taxa de 0,01 KAS' : 'Uma chave · taxa de 0,01 KAS');
+    approvalInput.checked = false;
+    announce('Saque simulado. O saldo foi atualizado.');
+    render();
+});
+
+rotateButton.addEventListener('click', () => {
+    if (balance <= FEE) return;
+    const oldHot = hotNumber;
+    hotNumber += 1;
+    balance -= FEE;
+    lastMove = hour;
+    record('Hot ' + oldHot + ' substituída pela Hot ' + hotNumber, 'Cold mestre · taxa de 0,01 KAS');
+    announce('Troca simulada. A hot anterior perdeu acesso ao cofre.');
+    render();
+});
+
+recoverButton.addEventListener('click', () => {
+    if (balance <= FEE) return;
+    const amount = balance - FEE;
+    balance = 0n;
+    record('Resgate de ' + formatKas(amount), 'Carteira de emergência · taxa de 0,01 KAS');
+    announce('Resgate imediato simulado. O saldo do cofre ficou em zero.');
+    render();
+});
+
+byId('advance').addEventListener('click', () => {
+    hour += 24;
+    announce('O relógio da simulação avançou 24 horas.');
+    render();
+});
+
+function reset() {
+    balance = 1000n * SOMPI;
+    hour = 0;
+    lastMove = 0;
+    used = 0n;
+    hotNumber = 1;
+    form.reset();
+    history.replaceChildren();
+    announce('');
+    render();
+}
+
+byId('reset').addEventListener('click', reset);
+reset();
+</script>
+</body>
+</html>

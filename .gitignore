@@ -1,0 +1,6 @@
+.DS_Store
+/cofre-teste.json
+cofre-test-*.json
+.env*
+*.pem
+*.key
