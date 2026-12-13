@@ -1,57 +1,66 @@
 # Cofre Kaspa
 
-*How much KAS could someone spend if they got hold of my unlocked phone?*
+A [SilverScript](cofre.sil) experiment in limiting how much KAS a phone can spend without a second signature.
 
-I'm a Kaspa user. I'm not a developer or a builder. I just wanted to show how I'd like to use KAS day to day and hear what the community thinks. *Cofre* means *vault* in Portuguese.
+> **For discussion only.** The [browser demo](interface/dist/index.html) uses simulated funds. The contract is unaudited and hasn't been tested with transactions. Please don't use real KAS.
 
-I described the rules and tried them out in a browser. I used AI (Codex) to write the SilverScript contract, the demo and this README. That's my way of learning through *vibe coding*.
+## Motivation
 
-> **Experimental prototype. Please don't use real KAS.** The demo uses simulated funds. The contract compiles with sample keys, but its rules haven't been tested with transactions or independently audited.
+I'd like to pay with KAS from my phone. If I lose it, I want to know how much someone could spend before I replace the key.
 
-## How I'd like it to work
+I'm a Kaspa user. I'm not a developer or a builder. I described how I'd like the wallet to work and tried the flows in a browser. I used AI (Codex) to write the contract, demo and documentation. I'm learning through *vibe coding* and would appreciate feedback from people who work on Kaspa.
 
-- **Everyday payments.** I'd give my phone's hot key a 100 KAS budget, including fees.
-- **Larger payments.** If a payment would take me over the remaining budget, I'd also sign it with my offline master key.
-- **Lost phone.** I'd use the master key to replace the hot key without resetting what I've already spent.
-- **Emergency.** I'd use the master key to move the entire balance, minus the fee, immediately to one address I chose when setting up the vault.
+## Spending rules
 
-The master key can replace the phone key on its own. That makes it the most important key to protect.
+The example gives the phone's hot key a **100 KAS budget**, including fees. I keep the master key offline.
 
-## Try it with simulated KAS
+| What I want to do | Required signatures | Intended result |
+| --- | --- | --- |
+| Pay from my phone | Hot | Stay within the remaining budget and return change to the vault. |
+| Go over budget | Hot + master | Approve this payment only. The spending limit stays the same. |
+| Replace a lost phone | Master | Replace the hot key and preserve the amount already spent. |
+| Recover funds immediately | Master | Send the full balance minus the fee to one address chosen at setup. |
 
-Download [the demo](interface/dist/index.html) using **Download raw file** on GitHub, then open the HTML file in a browser. It runs locally, without a wallet. It simulates the rules in JavaScript and doesn't run the contract.
+**When does the budget reset?** The demo allows a fresh budget after 24 hours without vault activity. A payment or key replacement restarts the wait. If I pay every 12 hours, the budget won't refill at midnight. If I lose the phone and leave its key active, it could spend again after the wait.
 
-1. Send **80 KAS**. With the simulated 0.01 KAS fee, you have **19.99 KAS** left in the phone's budget.
-2. Try sending **30 KAS**. The demo blocks the payment.
-3. Check **Simulate offline approval** and try again. Both keys now approve the payment.
+**What am I trusting?** The master key can replace the hot key on its own. The design assumes the master key stays safe. The budget applies to one vault UTXO, so separate vaults have separate budgets.
 
-## What I'd love feedback on
+## Questions for review
 
-The demo lets the phone use a fresh budget after **24 hours without vault activity**. A payment or a key replacement restarts the wait. There's no midnight reset.
+- For wallet builders, would a budget that refills gradually work better for everyday payments?
+- For SilverScript reviewers, if the wait has elapsed and I replace my phone before making another payment, should the new key inherit the old spending counter? [`rotateHot`](cofre.sil) currently preserves it and restarts the wait.
 
-- If you use KAS every day, when would you expect the budget to refill?
-- If you know SilverScript, does [the contract](cofre.sil) match the behavior above? What would you test first?
+## Try the demo
+
+Download [index.html](interface/dist/index.html) using **Download raw file** and open it locally. The JavaScript simulation runs independently of the contract.
+
+1. Send **80 KAS**. The simulated 0.01 KAS fee leaves **19.99 KAS** in the budget.
+2. Try **30 KAS**. The demo blocks the payment.
+3. Select **Simulate offline approval** and try again. The payment goes through.
+4. Select **Advance 24 h** to see the budget refill.
 
 <details>
-<summary>SilverScript notes and compile command</summary>
+<summary>For developers · Contract state, compilation and test coverage</summary>
 
-The prototype tracks one vault UTXO. Each partial payment creates a single successor with updated state. The budget applies to that UTXO, not to an entire wallet.
+[`SpendingVault`](cofre.sil) consumes one input. Each partial payment creates one successor vault output carrying the active `hot` key and the `used` counter.
 
-| Entry point | Required keys | What happens |
-| --- | --- | --- |
-| `spend` | Hot | Counts the payment and fee against the budget. Can reset usage when the vault output is old enough. Must return change to the vault. |
-| `approve` | Hot + master | Allows spending beyond the budget. If change remains, recorded usage is capped at the limit. |
-| `rotateHot` | Master | Replaces the hot key and carries forward recorded usage. |
-| `emergency` | Master | Sends the balance minus the fee to the preset P2PK destination. |
+- `spend` counts the payment and fee. A reset requires `this.ageDaa >= resetDaa` and an explicit reset flag. The hot key alone can't close the vault.
+- `approve` requires both signatures. If change remains, the new counter is capped at the limit.
+- `rotateHot` changes the hot key and carries forward `used`.
+- `emergency` requires a single output to the preset P2PK destination.
 
-The [sample arguments](examples/args-teste.json) use known test keys, a 100 KAS budget, a wait of 864,000 DAA units and a maximum fee of 0.001 KAS. The demo uses a separate fictional fee of 0.01 KAS.
+The [sample arguments](examples/args-teste.json) use known test keys, a 100 KAS limit, a wait of 864,000 DAA units and a maximum fee of 0.001 KAS. The demo uses a separate simulated fee of 0.01 KAS.
 
-From the repository root with [silverc v1.0.2](https://github.com/kaspanet/silverscript/releases/tag/v1.0.2), run
+### Compile
+
+From the repository root with [`silverc`](https://github.com/kaspanet/silverscript#running-silverc) on your path, run
 
 ```sh
 silverc cofre.sil --constructor-args examples/args-teste.json -o cofre-teste.json
 ```
 
-Transaction tests still need to check that the contract rejects overspending with the hot key alone, signatures from a replaced key and emergency transfers to a different destination. There is no KasSigner or M5Stack integration.
+### Test coverage
+
+A local compilation produced a `SpendingVault` artifact. The demo flows were exercised separately. Transaction tests still need to cover the reset boundary, overspending, replaced keys and a changed emergency destination. There is no KasSigner or M5Stack integration.
 
 </details>
