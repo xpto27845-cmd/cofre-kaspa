@@ -1,49 +1,57 @@
 # Cofre Kaspa
 
-Protótipo de uma carteira Kaspa com orçamento de gastos para a chave do dia a dia, aprovação por uma chave mestre offline e resgate imediato para um endereço de emergência predefinido.
+*How much KAS could someone spend if they got hold of my unlocked phone?*
 
-## Como este projeto está sendo desenvolvido
+I'm a Kaspa user. I'm not a developer or a builder. I just wanted to show how I'd like to use KAS day to day and hear what the community thinks. *Cofre* means *vault* in Portuguese.
 
-Estou desenvolvendo este protótipo com IA, em um processo de *vibe coding*. Eu defino a ideia e as regras do cofre, experimento os fluxos no navegador e dou feedback. Uso o Codex para me ajudar a escrever o contrato e a interface, documentar as decisões e executar verificações. Estou aprendendo sobre SilverScript e desenvolvimento de software ao longo do projeto.
+I described the rules and tried them out in a browser. I used AI (Codex) to write the SilverScript contract, the demo and this README. That's my way of learning through *vibe coding*.
 
-O código gerado com apoio de IA ainda precisa de revisão técnica e validação com transações antes de uso com KAS reais.
+> **Experimental prototype. Please don't use real KAS.** The demo uses simulated funds. The contract compiles with sample keys, but its rules haven't been tested with transactions or independently audited.
 
-## Como funciona
+## How I'd like it to work
 
-O saldo fica em uma saída do cofre (UTXO). Cada movimentação parcial cria uma nova saída com as mesmas regras e o estado atualizado. O contrato controla quais chaves podem gastar e para onde cada movimentação pode enviar o saldo.
+- **Everyday payments.** I'd give my phone's hot key a 100 KAS budget, including fees.
+- **Larger payments.** If a payment would take me over the remaining budget, I'd also sign it with my offline master key.
+- **Lost phone.** I'd use the master key to replace the hot key without resetting what I've already spent.
+- **Emergency.** I'd use the master key to move the entire balance, minus the fee, immediately to one address I chose when setting up the vault.
 
-| Ação | Assinaturas | Regra |
+The master key can replace the phone key on its own. That makes it the most important key to protect.
+
+## Try it with simulated KAS
+
+Download [the demo](interface/dist/index.html) using **Download raw file** on GitHub, then open the HTML file in a browser. It runs locally, without a wallet. It simulates the rules in JavaScript and doesn't run the contract.
+
+1. Send **80 KAS**. With the simulated 0.01 KAS fee, you have **19.99 KAS** left in the phone's budget.
+2. Try sending **30 KAS**. The demo blocks the payment.
+3. Check **Simulate offline approval** and try again. Both keys now approve the payment.
+
+## What I'd love feedback on
+
+The demo lets the phone use a fresh budget after **24 hours without vault activity**. A payment or a key replacement restarts the wait. There's no midnight reset.
+
+- If you use KAS every day, when would you expect the budget to refill?
+- If you know SilverScript, does [the contract](cofre.sil) match the behavior above? What would you test first?
+
+<details>
+<summary>SilverScript notes and compile command</summary>
+
+The prototype tracks one vault UTXO. Each partial payment creates a single successor with updated state. The budget applies to that UTXO, not to an entire wallet.
+
+| Entry point | Required keys | What happens |
 | --- | --- | --- |
-| Gasto comum | Hot | Valor e taxa contam no orçamento acumulado. O troco volta ao cofre. |
-| Gasto aprovado | Hot e cold mestre | As duas chaves assinam a transação. O gasto é contabilizado até o limite e o troco, se houver, volta ao cofre. |
-| Troca da hot | Cold mestre | Instala uma nova chave hot, preserva o orçamento usado e mantém o saldo no cofre, descontada a taxa. |
-| Resgate de emergência | Cold mestre | Pode ser acionado sem espera. O saldo, descontada a taxa, só pode ir ao endereço fixado na criação do cofre. |
+| `spend` | Hot | Counts the payment and fee against the budget. Can reset usage when the vault output is old enough. Must return change to the vault. |
+| `approve` | Hot + master | Allows spending beyond the budget. If change remains, recorded usage is capped at the limit. |
+| `rotateHot` | Master | Replaces the hot key and carries forward recorded usage. |
+| `emergency` | Master | Sends the balance minus the fee to the preset P2PK destination. |
 
-O protótipo repõe o orçamento após um intervalo de inatividade do cofre, medido pelo [DAA da Kaspa](https://docs.kaspa.org/programmability/silverscript). A simulação usa 24 horas. Qualquer movimentação que recrie a saída do cofre, inclusive a troca da hot, reinicia a contagem.
+The [sample arguments](examples/args-teste.json) use known test keys, a 100 KAS budget, a wait of 864,000 DAA units and a maximum fee of 0.001 KAS. The demo uses a separate fictional fee of 0.01 KAS.
 
-## Experimente no navegador
-
-Abra [interface/dist/index.html](interface/dist/index.html) como arquivo local no navegador. A interface funciona com saldo fictício.
-
-1. Simule um saque de 80 KAS. A tela mostra o orçamento que sobrou, com a taxa descontada do limite.
-2. Tente um saque de 30 KAS. Marque **Simular aprovação da cold** para aprovar o valor que excede o orçamento.
-3. Use **Simular troca da hot** e confira o nome da nova chave e o orçamento restante.
-4. Clique em **Simular resgate** para enviar o saldo fictício à carteira de emergência.
-
-## Código e compilação
-
-- [cofre.sil](cofre.sil) contém o contrato SilverScript.
-- [interface/dist/index.html](interface/dist/index.html) contém o simulador em HTML, CSS e JavaScript.
-- [examples/args-teste.json](examples/args-teste.json) contém parâmetros e **chaves públicas de teste conhecidas**. Use esse arquivo apenas para compilação de laboratório.
-
-Com o compilador oficial [silverc v1.0.2](https://github.com/kaspanet/silverscript/releases/tag/v1.0.2), na raiz do repositório:
+From the repository root with [silverc v1.0.2](https://github.com/kaspanet/silverscript/releases/tag/v1.0.2), run
 
 ```sh
 silverc cofre.sil --constructor-args examples/args-teste.json -o cofre-teste.json
 ```
 
-Os valores do contrato são em sompi. O exemplo usa um limite de 100 KAS, intervalo de 864.000 unidades DAA e teto de taxa de 0,001 KAS. A taxa fictícia do simulador é 0,01 KAS.
+Transaction tests still need to check that the contract rejects overspending with the hot key alone, signatures from a replaced key and emergency transfers to a different destination. There is no KasSigner or M5Stack integration.
 
-## Estado do projeto
-
-O contrato compila e os fluxos do simulador foram exercitados no navegador. Falta validar o contrato com transações, incluindo as recusas por excesso de limite, chave antiga e alteração do endereço de emergência. A integração com o KasSigner/M5Stack também está pendente. O projeto está em fase de protótipo, sem lançamento. Se publicarmos uma primeira versão numerada para testes, usaremos a série `0.x`, conforme o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
+</details>
