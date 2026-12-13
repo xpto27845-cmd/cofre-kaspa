@@ -2,7 +2,9 @@
 
 A [SilverScript](cofre.sil) experiment in limiting how much KAS a phone can spend without a second signature.
 
-> **For discussion only.** The [browser demo](interface/dist/index.html) uses simulated funds. The contract is unaudited and hasn't been tested with transactions. Please don't use real KAS.
+> **For discussion only.** The [browser demo](#try-the-demo) uses simulated funds. The contract is unaudited and hasn't been tested with transactions. Please don't use real KAS.
+
+[![A phone requests approval for 150 KAS and a simulated offline signer shows the payment for review](interface/preview.svg)](#try-the-demo)
 
 ## Motivation
 
@@ -32,12 +34,14 @@ The example gives the phone's hot key a **100 KAS budget**, including fees. I ke
 
 ## Try the demo
 
-Download [index.html](interface/dist/index.html) using **Download raw file** and open it locally. The JavaScript simulation runs independently of the contract.
+[Download the ZIP](https://github.com/xpto27845-cmd/cofre-kaspa/archive/refs/heads/main.zip), unzip it and open **`interface/dist/index.html`** in your browser. To get just the [HTML file](interface/dist/index.html), choose **Download raw file** on GitHub. No installation required.
 
-1. Send **80 KAS**. The simulated 0.01 KAS fee leaves **19.99 KAS** in the budget.
-2. Try **30 KAS**. The demo blocks the payment.
-3. Select **Simulate offline approval** and try again. The payment goes through.
-4. Select **Advance 24 h** to see the budget refill.
+1. On the phone, tap **Send KAS** with **80** selected. After the 0.01 KAS fee, the budget has **19.99 KAS** left.
+2. Tap **Done**, choose **30** and tap **Request approval**. The phone can't authorize that payment alone.
+3. On the simulated signer, tap **Scan** and check the recipient, amount, fee and change. Try **Reject** to leave the balance unchanged, or **Approve** and then **Scan signed QR** on the phone to finish.
+4. Try **+24 h** for a fresh budget, **Keys** to replace the phone key or **Recovery** to move all remaining funds to the preset wallet.
+
+The master device design is inspired by [KasSigner](https://kassigner.org/). Both screens run in the same HTML file. JavaScript simulates the rules and QR exchange without executing the contract, accessing a camera, connecting to hardware or signing transactions.
 
 <details>
 <summary>For developers · Contract state, compilation and test coverage</summary>
