@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="540" viewBox="0 0 1024 540" fill="none" role="img" aria-labelledby="title desc">
 <title id="title">Cofre Kaspa · Offline approval</title>
-<desc id="desc">The phone requests approval for 150 KAS. A simulated KasSigner shows the amount, recipient, fee and change for review.</desc>
+<desc id="desc">The phone requests approval for 150 KAS. An independent mockup inspired by KasSigner shows the amount, recipient, fee and change for review.</desc>
 <defs>
  <radialGradient id="bg"><stop stop-color="#192e2c"/><stop offset="1" stop-color="#0b1011"/></radialGradient>
  <linearGradient id="rim" x2="1" y2="1"><stop stop-color="#787b7d"/><stop offset=".26" stop-color="#222528"/><stop offset=".52" stop-color="#6a7070"/><stop offset=".84" stop-color="#191d20"/><stop offset="1" stop-color="#8f9a9b"/></linearGradient>
@@ -23,7 +23,7 @@
 <text x="138" y="322" fill="#bdc9cb" font-size="14">Simulated QR</text>
 <text x="138" y="360" font-size="14" fill="#d5dfe1">This exceeds your budget.</text>
 <rect x="23" y="383" width="230" height="43" rx="14" fill="#78e4ce"/>
-<text x="138" y="410" fill="#092520" font-weight="bold">Scan on KasSigner</text>
+<text x="138" y="410" fill="#092520" font-weight="bold">Scan on demo signer</text>
 <text x="138" y="452" font-size="14">Cancel payment</text>
 <rect x="92" y="471" width="92" height="4" rx="2"/>
 </g>
@@ -34,7 +34,7 @@
 <g transform="translate(548 117)">
 <rect x="4" y="-56" width="99" height="32" rx="16" fill="#15805f"/>
 <path d="M20-56H49V-24H20a16 16 0 0 1 0-32" fill="white"/>
-<text x="29" y="-35" font-size="14" fill="#127a5b" font-weight="bold">KAS</text>
+<text x="27" y="-36" font-size="12" fill="#127a5b" font-weight="bold">DEMO</text>
 <text x="74" y="-36" font-size="11" font-weight="bold">SIGNER</text>
 <text x="392" y="-34" text-anchor="end" fill="#c2d4d5">Offline master key</text>
 <rect y="5" width="400" height="300" rx="30" fill="#191b17"/>
@@ -48,8 +48,8 @@
 <path d="M56 68H344" stroke="#75c5ba"/>
 <text x="200" y="110" fill="#78e4ce" font-size="24">150 KAS</text>
 <text x="200" y="140" font-size="17">To Coffee shop</text>
-<text x="200" y="166" font-size="14" fill="#bccecf">Fee 0.01 KAS · Total 150.01 KAS</text>
-<text x="200" y="189" font-size="14" fill="#bccecf">Vault change 849.99 KAS</text>
+<text x="200" y="166" font-size="14" fill="#bccecf">Fee 0.001 KAS · Total 150.001 KAS</text>
+<text x="200" y="189" font-size="14" fill="#bccecf">Vault change 849.999 KAS</text>
 <rect x="56" y="213" width="140" height="42" rx="8" stroke="#609a94" fill="#0d1414"/>
 <rect x="204" y="213" width="140" height="42" rx="8" fill="#78e4ce"/>
 <text x="126" y="240">Reject</text><text x="274" y="240" fill="#0a2924" font-weight="bold">Approve</text>
