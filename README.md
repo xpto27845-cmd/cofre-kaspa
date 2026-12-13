@@ -2,9 +2,11 @@
 
 How much KAS could someone spend if they got hold of my unlocked phone? This [SilverScript prototype](cofre.sil) explores that question.
 
-> **For discussion only.** The [browser demo](#try-the-demo) uses simulated funds. The contract is unaudited and hasn't been tested with transactions. **Never send real KAS to this prototype.**
+**[Try the live demo ↗](https://xpto27845-cmd.github.io/cofre-kaspa/)** · No download, login or wallet connection required.
 
-[![A phone requests approval for 150 KAS and a simulated offline signer shows the payment for review](interface/preview.svg)](#try-the-demo)
+> **Simulation only.** All funds and signatures are fictional. The contract is unaudited and hasn't been tested with transactions. **Never send real KAS to this prototype.**
+
+[![A phone requests approval for 150 KAS and a simulated offline signer shows the payment for review](interface/preview.svg)](https://xpto27845-cmd.github.io/cofre-kaspa/)
 
 ## Motivation
 
@@ -34,12 +36,14 @@ The example gives the phone's hot key a **100 KAS budget**, including payment fe
 
 ## Try the demo
 
-[Download the ZIP](https://github.com/xpto27845-cmd/cofre-kaspa/archive/refs/heads/main.zip), unzip it and open **`interface/dist/index.html`** in your browser. To get just the [HTML file](interface/dist/index.html), choose **Download raw file** on GitHub. No installation required.
+[Open the simulator](https://xpto27845-cmd.github.io/cofre-kaspa/) and try a payment that needs both keys. On a small screen, scroll down to see the offline signer.
 
 1. On the phone, tap **Send KAS** with **80** selected. After the simulated 0.001 KAS fee, **19.999 KAS** remains in the budget.
 2. Tap **Done**, choose **30** and tap **Request approval**. The phone can't authorize that payment alone.
 3. On the simulated signer, tap **Scan** and check the recipient, amount, fee and change. Try **Reject** to leave the balance unchanged, or **Approve** and then **Scan signed QR** on the phone to finish.
 4. Try **+24 h** for a fresh budget, **Keys** to replace the phone key or **Recovery** to move all remaining funds to the preset wallet.
+
+[View the simulator source](interface/dist/index.html) on GitHub. To run it offline, select **Download raw file** and open the saved HTML file in your browser.
 
 The offline device is an independent mockup inspired by [KasSigner](https://kassigner.org/). There is no affiliation or hardware integration. Both screens run in the same HTML file. JavaScript simulates the rules and QR exchange without executing the contract, accessing a camera, connecting to hardware or signing transactions.
 
