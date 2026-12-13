@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en-US">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -44,48 +44,48 @@ li small{display:block;color:var(--muted);font-size:.875rem}
 <body>
 <main>
 <header>
-<div><h1>Cofre Kaspa</h1><p class="subtitle">Pratique pagamentos, troca da hot e resgate com saldo fictício.</p></div>
-<span class="tag">Modo simulação</span>
+<div><h1>Cofre Kaspa</h1><p class="subtitle">Try payments, key replacement and recovery with simulated KAS.</p></div>
+<span class="tag">Simulation only</span>
 </header>
 <section class="summary" aria-labelledby="balance-label">
-<p id="balance-label">Saldo no cofre</p><div class="balance" id="balance">1.000 KAS</div>
+<p id="balance-label">Vault balance</p><div class="balance" id="balance">1,000 KAS</div>
 </section>
-<section class="stats" aria-label="Regras do cofre">
-<div class="stat"><span>Orçamento diário da hot</span><strong id="available">100 KAS de 100 KAS</strong></div>
-<div class="stat"><span>Reposição do orçamento</span><strong id="cooldown">Orçamento completo</strong></div>
-<div class="stat"><span>Chave hot ativa</span><strong id="hot-key">Hot 1</strong></div>
+<section class="stats" aria-label="Vault rules">
+<div class="stat"><span>Hot key budget</span><strong id="available">100 KAS of 100 KAS</strong></div>
+<div class="stat"><span>Budget reset</span><strong id="cooldown">Full budget available</strong></div>
+<div class="stat"><span>Active hot key</span><strong id="hot-key">Hot 1</strong></div>
 </section>
 <div class="grid">
 <div class="stack">
 <section class="panel" aria-labelledby="payment-title">
-<h2 id="payment-title">Fazer um saque</h2>
-<p class="hint" id="payment-detail">A hot assina sozinha dentro do orçamento disponível. Acima dele, a cold mestre também assina. A taxa fictícia de 0,01 KAS conta no orçamento.</p>
+<h2 id="payment-title">Send KAS</h2>
+<p class="hint" id="payment-detail">The phone can spend up to the remaining budget, including the simulated 0.01 KAS fee. Larger payments also need the offline master key.</p>
 <form id="payment" aria-describedby="payment-detail">
 <div class="fields">
-<label for="amount">Valor em KAS<input id="amount" inputmode="decimal" value="80" required></label>
-<label for="recipient">Destino de exemplo<input id="recipient" required maxlength="60" value="Minha carteira"></label>
+<label for="amount">Amount in KAS<input id="amount" inputmode="decimal" value="80" required></label>
+<label for="recipient">Sample recipient<input id="recipient" required maxlength="60" value="My wallet"></label>
 </div>
-<label class="check"><input type="checkbox" id="approval">Simular aprovação da cold</label>
-<button type="submit" class="primary">Simular saque</button>
+<label class="check"><input type="checkbox" id="approval">Simulate offline approval</label>
+<button type="submit" class="primary">Simulate payment</button>
 </form>
 </section>
 <section class="panel" aria-labelledby="cold-title">
-<h2 id="cold-title">Ações da cold mestre</h2>
-<p class="hint">A troca desativa a hot anterior e preserva o orçamento já usado. O resgate é imediato e só envia para o endereço de emergência fixo.</p>
-<p class="hint">Destino fixo na simulação <strong>Carteira de emergência</strong></p>
-<div class="actions"><button type="button" id="rotate">Simular troca da hot</button><button type="button" id="recover">Simular resgate</button></div>
+<h2 id="cold-title">Offline master key</h2>
+<p class="hint">Replacing the hot key disables the old one and keeps the amount already spent on record. Emergency recovery sends all remaining funds minus the fee to the preset address immediately.</p>
+<p class="hint">Preset destination · <strong>Emergency wallet</strong></p>
+<div class="actions"><button type="button" id="rotate">Replace hot key</button><button type="button" id="recover">Simulate recovery</button></div>
 </section>
 <p id="notice" role="status" aria-live="polite"></p>
 </div>
 <div class="stack">
 <section class="panel" aria-labelledby="clock-title">
-<h2 id="clock-title">Relógio da simulação</h2>
-<p class="hint" id="clock">Abertura do cofre · 0 h decorridas</p>
-<div class="actions"><button type="button" id="advance">Avançar 24 h</button><button type="button" id="reset">Reiniciar teste</button></div>
+<h2 id="clock-title">Simulation clock</h2>
+<p class="hint" id="clock">Vault opened · 0 h elapsed</p>
+<div class="actions"><button type="button" id="advance">Advance 24 h</button><button type="button" id="reset">Reset demo</button></div>
 </section>
 <section class="panel" aria-labelledby="history-title">
-<h2 id="history-title">Atividade</h2>
-<p class="empty" id="empty">Os saques simulados vão aparecer aqui.</p>
+<h2 id="history-title">Activity</h2>
+<p class="empty" id="empty">Your simulated transactions will appear here.</p>
 <ol id="history"></ol>
 </section>
 </div>
@@ -98,7 +98,7 @@ const SOMPI = 100_000_000n;
 const LIMIT = 100n * SOMPI;
 const FEE = 1_000_000n;
 const WINDOW_HOURS = 24;
-const numberFormat = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 8 });
+const numberFormat = new Intl.NumberFormat('en-US', { maximumFractionDigits: 8 });
 
 const byId = (id) => document.getElementById(id);
 const form = byId('payment');
@@ -137,12 +137,12 @@ function availableBudget() {
 function render() {
     const wait = hoursUntilReset();
     byId('balance').textContent = formatKas(balance);
-    byId('available').textContent = formatKas(availableBudget()) + ' de ' + formatKas(LIMIT);
+    byId('available').textContent = formatKas(availableBudget()) + ' of ' + formatKas(LIMIT);
     byId('cooldown').textContent = used > 0n && wait > 0
-        ? 'Após ' + wait + ' h sem movimentar o cofre' : 'Orçamento completo';
+        ? 'Ready in ' + wait + ' h if inactive' : 'Full budget available';
     byId('hot-key').textContent = 'Hot ' + hotNumber;
-    byId('clock').textContent = hour === 0 ? 'Abertura do cofre · 0 h decorridas' :
-        hour + ' h desde a abertura do cofre';
+    byId('clock').textContent = hour === 0 ? 'Vault opened · 0 h elapsed' :
+        hour + ' h since the vault opened';
     recoverButton.disabled = balance <= FEE;
     rotateButton.disabled = balance <= FEE;
     byId('empty').hidden = history.childElementCount > 0;
@@ -158,7 +158,7 @@ function record(title, detail) {
     const item = document.createElement('li');
     const meta = document.createElement('small');
     item.textContent = title;
-    meta.textContent = detail + ' · ' + hour + ' h desde a abertura';
+    meta.textContent = detail + ' · ' + hour + ' h since opening';
     item.append(meta);
     history.prepend(item);
 }
@@ -170,24 +170,24 @@ form.addEventListener('submit', (event) => {
     const approved = approvalInput.checked;
 
     if (amount <= 0n) {
-        announce('Digite um valor maior que zero, como 80 ou 12,50.', true);
+        announce('Enter a positive amount, such as 80 or 12.50.', true);
         return;
     }
     if (!destination) {
-        announce('Digite um nome para o destino de exemplo.', true);
+        announce('Enter a name for the sample recipient.', true);
         return;
     }
     const debit = amount + FEE;
     if (!approved && debit > availableBudget()) {
-        announce('O valor mais a taxa ultrapassa o orçamento da hot. Simule a aprovação da cold para continuar.', true);
+        announce('The payment plus the fee exceeds the hot key budget. Select “Simulate offline approval” and try again.', true);
         return;
     }
     if (debit > balance) {
-        announce('O saldo precisa cobrir o valor do saque e a taxa simulada.', true);
+        announce('The vault balance must cover the payment and the simulated fee.', true);
         return;
     }
     if (!approved && debit === balance) {
-        announce('Esvaziar o cofre exige segunda aprovação ou recuperação.', true);
+        announce('Emptying the vault requires offline approval or emergency recovery.', true);
         return;
     }
 
@@ -195,10 +195,10 @@ form.addEventListener('submit', (event) => {
     used = used + debit < LIMIT ? used + debit : LIMIT;
     balance -= debit;
     lastMove = hour;
-    record('Saque de ' + formatKas(amount) + ' para ' + destination,
-        approved ? 'Duas chaves · taxa de 0,01 KAS' : 'Uma chave · taxa de 0,01 KAS');
+    record('Sent ' + formatKas(amount) + ' to ' + destination,
+        approved ? 'Both keys · 0.01 KAS fee' : 'Hot key · 0.01 KAS fee');
     approvalInput.checked = false;
-    announce('Saque simulado. O saldo foi atualizado.');
+    announce('Payment simulated. Balance updated.');
     render();
 });
 
@@ -208,8 +208,8 @@ rotateButton.addEventListener('click', () => {
     hotNumber += 1;
     balance -= FEE;
     lastMove = hour;
-    record('Hot ' + oldHot + ' substituída pela Hot ' + hotNumber, 'Cold mestre · taxa de 0,01 KAS');
-    announce('Troca simulada. A hot anterior perdeu acesso ao cofre.');
+    record('Hot ' + oldHot + ' replaced by Hot ' + hotNumber, 'Master key · 0.01 KAS fee');
+    announce('Hot key replaced in the demo. The old key no longer has access.');
     render();
 });
 
@@ -217,14 +217,14 @@ recoverButton.addEventListener('click', () => {
     if (balance <= FEE) return;
     const amount = balance - FEE;
     balance = 0n;
-    record('Resgate de ' + formatKas(amount), 'Carteira de emergência · taxa de 0,01 KAS');
-    announce('Resgate imediato simulado. O saldo do cofre ficou em zero.');
+    record('Recovered ' + formatKas(amount), 'Emergency wallet · 0.01 KAS fee');
+    announce('Emergency recovery simulated. The vault is now empty.');
     render();
 });
 
 byId('advance').addEventListener('click', () => {
     hour += 24;
-    announce('O relógio da simulação avançou 24 horas.');
+    announce('The simulation clock advanced by 24 hours.');
     render();
 });
 
