@@ -271,8 +271,8 @@ dialog .primary{margin-top:1.2em}
 </div>
 </section>
 <div class="bridge" aria-hidden="true"><svg><use href="#scan"/></svg></div>
-<section class="master" aria-label="Simulated KasSigner">
-<div class="row signlabel"><div class="wordmark"><span>KAS</span><small>SIGNER</small></div><span class="pair"><svg><use href="#lock"/></svg> Offline master key</span></div>
+<section class="master" aria-label="Offline signer simulation inspired by KasSigner">
+<div class="row signlabel"><div class="wordmark"><span>DEMO</span><small>SIGNER</small></div><span class="pair"><svg><use href="#lock"/></svg> Offline master key</span></div>
 <div class="hardware">
 <div class="bezel"><div class="lcd">
 <div class="lcdhead row"><span class="coin"><svg><use href="#kas"/></svg></span><strong id="title">HOME</strong><span class="pair">85%<svg><use href="#battery"/></svg></span></div>
@@ -293,13 +293,14 @@ const safe = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;
 const phone = document.querySelector('.phone');
 const master = document.querySelector('.master');
 const bridge = document.querySelector('.bridge');
-const S = 100000000n, LIMIT = 100n*S, FEE = S/100n;
+const S = 100000000n, LIMIT = 100n*S, FEE = S/1000n; // 100,000 sompi, the cap in examples/args-teste.json
 const RECOVERY = 'Emergency wallet';
 let balance, used, hour, lastMove, hot, log, request, stage;
 const available = () => hour-lastMove >= 24 ? LIMIT : LIMIT-used;
 const format = n => (Number(n)/1e8).toLocaleString('en-US',{maximumFractionDigits:8});
 const kas = n => format(n)+' KAS';
 const max = () => balance>FEE ? balance-FEE : 0n;
+const suggested = () => max() >= 150n*S ? '150 KAS' : 'Max';
 function parse(value){
   const m = value.trim().match(/^(\d{1,12})(?:[.,](\d{1,8}))?$/);
   return m ? BigInt(m[1])*S + BigInt((m[2]||'').padEnd(8,'0')) : 0n;
@@ -348,7 +349,7 @@ function quote(){
   for(const button of $('presets').children){
     button.setAttribute('aria-pressed',n>0n && n===(button.textContent==='Max'?max():parse(button.textContent))?'true':'false');
   }
-  $('fee').innerHTML=error?'<span class="error">'+error+'</span>':'<span>'+(needs?'<span class="warn">Master key required</span>':'Simulated fee')+'</span><b>'+(needs?'Fee · ':'')+'0.01 KAS</b>';
+  $('fee').innerHTML=error?'<span class="error">'+error+'</span>':'<span>'+(needs?'<span class="warn">Master key required</span>':'Simulated fee')+'</span><b>'+(needs?'Fee · ':'')+kas(FEE)+'</b>';
   $('send').disabled=!!error;
   $('send').innerHTML=needs&&!error?icon('qr')+' Request approval':icon('arrow')+' Send KAS';
   return !error;
@@ -366,7 +367,7 @@ function home(){
     action('rules',icon('settings')+'Settings')+'</div>';
   for(const button of $('screen').querySelectorAll('button')){
     const name=button.dataset.action;
-    button.disabled=(!!request&&name!=='scan')||(!balance&&name!=='rules')||(balance<=FEE&&(name==='keys'||name==='recover'));
+    button.disabled=(!!request&&name!=='scan')||(!max()&&name!=='rules');
   }
 }
 function overlay(html){
@@ -385,7 +386,9 @@ function idle(){
   if(!balance){
     overlay('<span class="circle">'+icon('lock')+'</span><h2>Vault closed</h2><p>There are no simulated funds left in this vault.</p>'+action('reset','Start over','primary'));
     guide('Vault closed','Reset the demo to start with 1,000 KAS again.');
-  }else guide('Try a second signature','Select '+action('try','150 KAS')+' on the phone to go over budget. Review the payment here before approving it.');
+  }else if(!max()){
+    guide('Balance below the fee threshold','The remaining balance cannot cover a payment and the simulated fee. Reset the demo to try again.');
+  }else guide('Try a second signature','Select '+action('try',suggested())+' on the phone to request approval. Review the payment here before approving it.');
 }
 function reset(scroll=true){
   balance=1000n*S;used=0n;hour=0;lastMove=0;hot=1;log=[];
@@ -402,7 +405,7 @@ function settle(tx,signed){
   if(!signed && hour-lastMove>=24)used=0n;
   used=used+debit>LIMIT?LIMIT:used+debit;
   balance-=debit;lastMove=hour;
-  receipt('Payment sent',tx.n,'To '+tx.to+' · '+(signed?'Both keys':'Hot '+hot)+' · 0.01 KAS fee');
+  receipt('Payment sent',tx.n,'To '+tx.to+' · '+(signed?'Both keys':'Hot '+hot)+' · '+kas(FEE)+' fee');
 }
 function prepare(event){
   event.preventDefault();
@@ -411,19 +414,19 @@ function prepare(event){
   if(tx.n+FEE<=available()&&tx.n<max()){settle(tx,false);return;}
   request=tx;stage='wait';stats();home();
   bridge.className='bridge active';
-  overlay('<h2>Approval required</h2><p>'+kas(tx.n)+' to '+safe(tx.to)+'</p>'+pattern(17)+'<p>Simulated QR · No camera needed</p><p>'+(tx.n===max()?'Closing the vault requires both keys.':'This exceeds your remaining budget.')+'</p>'+action('scan','Scan on KasSigner','primary')+action('cancel','Cancel payment'));
+  overlay('<h2>Approval required</h2><p>'+kas(tx.n)+' to '+safe(tx.to)+'</p>'+pattern(17)+'<p>Simulated QR · No camera needed</p><p>'+(tx.n===max()?'Closing the vault requires both keys.':'This exceeds your remaining budget.')+'</p>'+action('scan','Scan on demo signer','primary')+action('cancel','Cancel payment'));
   guide('1 · Scan the request','Tap Scan on the offline device to review the amount and recipient.');jump(master);
 }
 function review(){
   stage='review';
-  panel('REVIEW', '<b>'+kas(request.n)+'</b><p>To '+safe(request.to)+'</p><small>Fee 0.01 KAS · Total '+kas(request.n+FEE)+'</small><small>Vault change '+kas(balance-request.n-FEE)+'</small>',action('reject','Reject')+action('approve','Approve','yes'));
+  panel('REVIEW', '<b>'+kas(request.n)+'</b><p>To '+safe(request.to)+'</p><small>Fee '+kas(FEE)+' · Total '+kas(request.n+FEE)+'</small><small>Vault change '+kas(balance-request.n-FEE)+'</small>',action('reject','Reject')+action('approve','Approve','yes'));
   overlay('<h2>Waiting for approval</h2>'+pattern(17)+'<p>'+kas(request.n)+' to '+safe(request.to)+'</p><p>Check the payment on the master device.</p>'+action('cancel','Cancel payment','primary'));
   guide('2 · Verify the payment','Approve just this payment or reject it. Your spending limit stays the same.');jump(master);
 }
 function signed(){
   stage='signed';bridge.className='bridge active reverse';
   panel('SIGNED',pattern(101)+'<small>Simulated signature</small>',action('goPhone','Return to phone','yes'));
-  overlay('<span class="circle">'+icon('scan')+'</span><h2>Master approved</h2><p>'+kas(request.n)+' to '+safe(request.to)+'</p><p>Scan the simulated response to finish the payment on the phone.</p>'+action('finish','Scan signed QR','primary')+action('cancel','Discard payment'));
+  overlay('<span class="circle">'+icon('scan')+'</span><h2>Payment approved</h2><p>'+kas(request.n)+' to '+safe(request.to)+'</p><p>Scan the simulated response to finish the payment on the phone.</p>'+action('finish','Scan signed QR','primary')+action('cancel','Discard payment'));
   guide('3 · Return to the phone','Tap Scan signed QR on the phone to complete the simulation.');jump(phone);
 }
 function showLog(){
@@ -455,21 +458,21 @@ function run(id){
     case 'done': idle();jump(phone);break;
     case 'home': home();break;
     case 'try':
-      idle();$('amount').value='150';quote();jump(phone);$('amount').focus({preventScroll:true});break;
+      idle();$('amount').value=suggested()==='Max'?format(max()).replaceAll(',',''):'150';quote();jump(phone);$('amount').focus({preventScroll:true});break;
     case 'scan':
-      panel('SCAN','<b>No request yet</b><p>Try sending 150 KAS on the phone to request approval.</p>',back()+action('try','Try 150 KAS','yes'));break;
+      panel('SCAN','<b>No request yet</b><p>Select '+suggested()+' on the phone to request approval.</p>',back()+action('try','Try '+suggested(),'yes'));break;
     case 'keys':
-      panel('HOT KEY','<b>Hot '+hot+' → Hot '+(hot+1)+'</b><p>Disable the old phone key?</p><small>Recorded spend stays at '+kas(used)+'.</small><small>Fee 0.01 KAS · Restarts the wait</small>',back()+action('replace','Replace key','yes'));break;
+      panel('HOT KEY','<b>Hot '+hot+' → Hot '+(hot+1)+'</b><p>Disable the old phone key?</p><small>Budget after swap · '+kas(LIMIT-used)+'</small><small>Fee '+kas(FEE)+' · Restarts the wait</small>',back()+action('replace','Replace key','yes'));break;
     case 'replace':
       if(balance<=FEE)return;
       hot++;balance-=FEE;lastMove=hour;
       receipt('Hot key replaced',FEE,'Hot '+(hot-1)+' disabled · Hot '+hot+' active · Fee paid');break;
     case 'recover':
-      panel('RECOVERY','<b>'+kas(max())+'</b><p>To '+RECOVERY+'</p><small>Fixed address · Fee 0.01 KAS</small><small>Immediate · Closes the vault</small>',back()+action('confirm','Recover all','danger'));break;
+      panel('RECOVERY','<b>'+kas(max())+'</b><p>To '+RECOVERY+'</p><small>Fixed address · Fee '+kas(FEE)+'</small><small>Immediate · Closes the vault</small>',back()+action('confirm','Recover all','danger'));break;
     case 'confirm': {
       if(balance<=FEE)return;
       const n=max();balance=0n;
-      receipt('Funds recovered',n,'To '+RECOVERY+' · Master key · 0.01 KAS fee');break;
+      receipt('Funds recovered',n,'To '+RECOVERY+' · Master key · '+kas(FEE)+' fee');break;
     }
     case 'rules':
       panel('VAULT RULES','<b>100 KAS limit</b><p>Reset after 24 h of inactivity</p><small>Fixed destination · '+RECOVERY+'</small><small>Hot '+hot+' · Demo day '+(hour/24+1)+'</small>',back());break;
@@ -500,7 +503,7 @@ $('info').onclick=e=>{
   if(b.classList.contains('contact')){$('recipient').value=b.textContent;quote();}
   $('dialog').close();
 };
-$('helpBtn').onclick=()=>modal('How it works','<p><b>Phone wallet</b><br>Try sending 80 KAS. The 0.01 KAS fee counts toward your 100 KAS budget. Use +24 h to simulate a day without activity.</p><p><b>Offline master key</b><br>Try 150 KAS. Scan, check the details and approve or reject on the simulated device. Use Keys to replace a lost phone or Recovery to send everything to the preset wallet.</p><p>This independent concept uses fictional funds and illustrated QR patterns. It never accesses a camera, device or network wallet. Enter sample names only.</p><button class="primary">Got it</button>');
+$('helpBtn').onclick=()=>modal('How it works','<p><b>Phone wallet</b><br>Try sending 80 KAS. The simulated '+kas(FEE)+' fee counts toward your 100 KAS budget. Use +24 h to simulate a day without activity.</p><p><b>Offline master key</b><br>Try 150 KAS. Scan, check the details and approve or reject on the simulated device. Use Keys to replace a lost phone or Recovery to send everything to the preset wallet.</p><p>This independent mockup is inspired by KasSigner. The funds and QR patterns are fictional. It never accesses a camera, device or network wallet. Enter sample names only.</p><button class="primary">Got it</button>');
 reset(false);
 </script>
 </body>
