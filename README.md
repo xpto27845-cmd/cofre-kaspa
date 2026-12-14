@@ -1,12 +1,14 @@
 # Cofre Kaspa
 
+[Português do Brasil](README.pt-BR.md)
+
 How much KAS could someone spend if they got hold of my unlocked phone? This [SilverScript prototype](cofre.sil) explores that question.
 
-**[Try the live demo ↗](https://xpto27845-cmd.github.io/cofre-kaspa/)** · No download, login or wallet connection required.
+**[Try the live demo ↗](https://xpto27845-cmd.github.io/cofre-kaspa/?lang=en)** · No download, login or wallet connection required.
 
 > **Simulation only.** All funds and signatures are fictional. The contract is unaudited and hasn't been tested with transactions. **Never send real KAS to this prototype.**
 
-[![A phone requests approval for 150 KAS and a simulated offline signer shows the payment for review](interface/preview.svg)](https://xpto27845-cmd.github.io/cofre-kaspa/)
+[![A phone requests approval for 150 KAS and a simulated offline signer shows the payment for review](interface/preview.svg)](https://xpto27845-cmd.github.io/cofre-kaspa/?lang=en)
 
 ## Motivation
 
@@ -36,12 +38,17 @@ The example gives the phone's hot key a **100 KAS budget**, including payment fe
 
 ## Try the demo
 
-[Open the simulator](https://xpto27845-cmd.github.io/cofre-kaspa/) and try a payment that needs both keys. On a small screen, scroll down to see the offline signer.
+[Open the simulator](https://xpto27845-cmd.github.io/cofre-kaspa/?lang=en). Choose a scenario or **Explore on my own**. Use **How it works** to reopen the guide. Each new scenario starts over. Switching languages keeps your current progress.
 
-1. On the phone, tap **Send KAS** with **80** selected. After the simulated 0.001 KAS fee, **19.999 KAS** remains in the budget.
-2. Tap **Done**, choose **30** and tap **Request approval**. The phone can't authorize that payment alone.
-3. On the simulated signer, tap **Scan** and check the recipient, amount, fee and change. Try **Reject** to leave the balance unchanged, or **Approve** and then **Scan signed QR** on the phone to finish.
-4. Try **+24 h** for a fresh budget, **Keys** to replace the phone key or **Recovery** to move all remaining funds to the preset wallet.
+| Scenario | What to try |
+| --- | --- |
+| Everyday payment | Send 80 KAS and tap **Done**. You have 19.999 KAS left in the budget after the 0.001 KAS fee. |
+| Second signature | Request approval for 150 KAS. Tap **Scan** on the signer. Try **Reject**, or **Approve** and then **Scan signed QR** on the phone. |
+| Budget reset | An 80 KAS payment is already recorded. Check whether 30 KAS needs approval before and after tapping **+24 h**. |
+| Lost phone | Replace the hot key after an 80 KAS payment. The new key has 19.999 KAS left to spend. |
+| Emergency recovery | Check the preset destination, then tap **Recover all**. The vault closes and the emergency wallet receives 999.999 KAS. |
+
+On a phone, scroll down to see the simulated signer.
 
 [View the simulator source](interface/dist/index.html) on GitHub. To run it offline, select **Download raw file** and open the saved HTML file in your browser.
 
@@ -70,5 +77,15 @@ silverc cofre.sil --constructor-args examples/args-teste.json -o cofre-teste.jso
 ### Test coverage
 
 The example compiles with the command above. The browser simulation was tested separately. The sample keys are for compilation only. Transaction tests still need to cover the reset boundary, overspending, replaced keys and a changed emergency destination.
+
+</details>
+
+<details>
+<summary>Early project history</summary>
+
+- [`f84c34f`](https://github.com/xpto27845-cmd/cofre-kaspa/commit/f84c34fe26e9660724ad1f8c45eeae5c2e8ee8d5) Document the Cofre Kaspa prototype
+- [`3b2e34b`](https://github.com/xpto27845-cmd/cofre-kaspa/commit/3b2e34be459701f3e11782ef87304a2e4e743194) Add the SilverScript contract and vault simulator
+- [`862c4fb`](https://github.com/xpto27845-cmd/cofre-kaspa/commit/862c4fbf0789448b5690c10111d06d6e94eb7915) Label Cofre Kaspa as a prototype
+- [`f10b266`](https://github.com/xpto27845-cmd/cofre-kaspa/commit/f10b26640363b4ce4909076b4fe7c4638d6434d0) Document how AI helped with development
 
 </details>

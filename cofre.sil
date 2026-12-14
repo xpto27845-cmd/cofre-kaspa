@@ -1,11 +1,13 @@
 pragma silverscript ^0.1.0;
 
-// Lab prototype. Track this vault as one UTXO with a single successor.
+// Experimental only. Never fund the sample keys. See README.md or README.pt-BR.md.
+// Track one vault UTXO. Partial payments must return change at output 1.
 // Amounts are in sompi. The reset wait is measured in relative DAA units.
 contract SpendingVault(
     pubkey initialHot,
     pubkey coldKey,
     pubkey emergencyDestination,
+    // Budget per inactivity period, including payment fees. No midnight reset.
     int dailyLimit,
     int resetDaa,
     int maxFee
@@ -42,6 +44,7 @@ contract SpendingVault(
         signAll(coldSig, coldKey);
     }
 
+    // Replacing the phone preserves usage and restarts the wait, even after expiry.
     entry rotateHot(byte[65] coldSig, pubkey newHot) {
         require(newHot != hot && newHot != coldKey);
         require(tx.inputs.length == 1 && tx.outputs.length == 1);

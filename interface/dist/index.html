@@ -202,6 +202,49 @@ dialog .primary{margin-top:1.2em}
  .tag{margin-left:0}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.language{display:inline-flex;align-items:center;flex:none;padding:3px;border-radius:10px;background:#080e10;border:1px solid #304041}
+.language button{font-size:12px;min-height:30px;min-width:36px;line-height:1;padding:0 9px;font-weight:650;color:#a6b5b7;border-radius:7px}
+.language button[aria-pressed=true]{background:#21423e;color:#98f1db}
+#dialog.intro{width:min(566px,94vw);max-height:94dvh;padding:22px 26px;border:1px solid #405653;background:radial-gradient(ellipse at 0 0,#1a3735,transparent 48%),#111a1d}
+.intro .dialogHead{gap:12px;justify-content:flex-end}
+.intro #dlgTitle{outline:none;margin-right:auto;font-size:24px;letter-spacing:-.7px}
+#introLang{display:none}
+.intro #introLang{display:inline-flex}
+.intro .summary{font-size:15px;line-height:1.45;color:#d1dede;margin:14px 0}
+.intro .safety{font-size:13px;margin:0;gap:7px;color:#91e5d3}
+.intro h3{font-size:12px;text-transform:uppercase;letter-spacing:1.2px;color:#a9baba;margin:20px 0 9px}
+.scenarios{display:grid;gap:6px}
+.scenarios button{display:flex;gap:12px;text-align:left;border-radius:13px;padding:10px 13px;align-items:center;background:#1b2629;border:1px solid #ffffff10}
+.scenarios button:hover,.scenarios button:focus-visible{background:#203c3a;border-color:#72e1c988}
+.scenarios .symbol{display:grid;place-items:center;background:#28413f;border-radius:10px;width:35px;height:35px;color:var(--mint);flex:none}
+.scenarios button:nth-child(2) .symbol{color:#bdc7ff;background:#30384b}
+.scenarios button:last-child .symbol{color:#ffd3a7;background:#42352d}
+.scenarios strong{font-size:15px;display:block;font-weight:600}
+.scenarios small{font-size:13px;display:block;color:#adbec0;line-height:1.4;margin-top:2px}
+.scenarios .chev{width:1em;margin-left:auto;color:#92aaa9;transform:rotate(45deg)}
+.intro .primary{margin-top:14px;min-height:43px}
+.intro .restart{font-size:12px;line-height:1.4;margin:8px 0 0;color:var(--muted)}
+html:has(dialog[open]){overflow:hidden}
+#scenarioHint{padding:9px 13px;border:1px solid #7ceccb44;color:#d4f4ed;border-radius:12px;background:#183532;max-width:36rem;font-size:14px;margin:14px auto 0;width:93%;line-height:1.45;position:relative}
+html:lang(pt) .lcdmain{font-size:.94em}
+html:lang(pt) .fee{font-size:.77em}
+@media(max-width:760px){
+ .tools{gap:5px}.tools .language button{min-width:26px;padding:0 6px;font-size:11px}
+ .brand{white-space:nowrap}.tag{display:none}.tools .pill{padding:0 6px}
+ .bar{width:95%;gap:4px}.bar>.pair{gap:0}
+ .brand{font-size:16px}.brand svg{width:22px}
+ #dialog.intro{padding:17px 15px;max-height:96dvh}
+ .intro #dlgTitle{font-size:20px}.intro .dialogHead{gap:6px}
+ .intro .summary{font-size:14px;margin:12px 0}
+ .intro h3{margin:14px 0 8px}
+ .scenarios button{padding:9px;gap:9px}.scenarios small{font-size:12px}.scenarios strong{font-size:14px}
+ .intro .safety{font-size:12px}
+}
+@media(max-width:379px){
+ .tools{gap:2px}.tools .pill svg,.brand svg{display:none}
+ .tools .language button{padding:0 5px}.intro .language button{padding:0 6px;min-width:29px}
+ .intro #dlgTitle{font-size:18px}.scenarios .symbol{width:28px;height:30px}.scenarios .chev{display:none}
+}
 </style>
 </head>
 <body>
@@ -229,13 +272,15 @@ dialog .primary{margin-top:1.2em}
 </defs>
 </svg>
 <header class="bar">
-<div class="pair"><h1 class="brand pair"><svg aria-hidden="true"><use href="#vault"/></svg><span style="color:inherit">Cofre <span>Kaspa</span></span></h1><span class="tag" aria-label="Demo only">SIMULATOR</span></div>
+<div class="pair"><h1 class="brand pair"><svg aria-hidden="true"><use href="#vault"/></svg><span style="color:inherit">Cofre <span>Kaspa</span></span></h1><span class="tag" aria-label="Demo only" data-pt="SIMULADOR">SIMULATOR</span></div>
 <div class="tools pair">
-<button id="helpBtn" class="pair" aria-label="How it works"><svg><use href="#help"/></svg><span>How it works</span></button>
-<button id="reset" class="pair" aria-label="Reset demo"><svg><use href="#back"/></svg><span>Reset</span></button>
+<div class="language"><button type="button" lang="en" data-lang="en" aria-label="English">EN</button><button type="button" lang="pt-BR" data-lang="pt" aria-label="Português do Brasil">PT-BR</button></div>
+<button id="helpBtn" class="pair" aria-label="How it works"><svg><use href="#help"/></svg><span data-pt="Como funciona">How it works</span></button>
+<button id="reset" class="pair" aria-label="Reset demo"><svg><use href="#back"/></svg><span data-pt="Reiniciar">Reset</span></button>
 <button id="advance" class="pill"><svg><use href="#clock"/></svg> +24 h</button>
 </div>
 </header>
+<div id="scenarioHint" role="status" hidden></div>
 <main>
 <section class="phone" aria-label="Phone wallet">
 <div class="side"></div><div class="side right"></div>
@@ -243,28 +288,28 @@ dialog .primary{margin-top:1.2em}
 <div class="status row" aria-hidden="true"><b>9:41</b><span class="island"></span><svg viewBox="0 0 64 16"><use href="#cells"/></svg></div>
 <div class="app">
 <div class="row apphead">
-<strong class="pair"><svg><use href="#vault"/></svg>My vault</strong>
+<strong class="pair"><svg><use href="#vault"/></svg><span data-pt="Meu cofre">My vault</span></strong>
 <button class="circle" id="activity" aria-label="View activity" title="Activity"><svg><use href="#log"/></svg></button>
 </div>
 <div id="walletCard" class="balance">
 <svg class="waves" viewBox="0 0 290 160" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="ink"><stop stop-color="#5ddaba" stop-opacity="0"/><stop offset=".72" stop-color="#52b79f" stop-opacity=".3"/><stop offset="1" stop-color="#79f7d2" stop-opacity=".68"/></linearGradient></defs><g id="ribbons" stroke="url(#ink)" stroke-width=".76"></g></svg>
-<div class="mini pair"><span class="coin"><svg><use href="#kas"/></svg></span>Vault balance</div>
+<div class="mini pair"><span class="coin"><svg><use href="#kas"/></svg></span><span data-pt="Saldo do cofre">Vault balance</span></div>
 <div class="funds"><span id="balance"></span> <small>KAS</small></div>
-<div class="row budget"><span>Hot key budget</span><strong id="available"></strong></div>
+<div class="row budget"><span><span data-pt="Limite da hot">Hot key budget</span></span><strong id="available"></strong></div>
 <div class="track"><div id="progress"></div></div>
 <p id="cooldown" class="hint"></p>
 </div>
 <form id="pay" autocomplete="off">
-<div class="row"><h2>Send KAS</h2><span class="hot pair"><svg><use href="#key"/></svg><span id="hot"></span></span></div>
+<div class="row"><h2><span data-pt="Enviar KAS">Send KAS</span></h2><span class="hot pair"><svg><use href="#key"/></svg><span id="hot"></span></span></div>
 <div class="field pair">
-<label for="recipient" class="mini">To</label>
+<label for="recipient" class="mini"><span data-pt="Para">To</span></label>
 <input id="recipient" required maxlength="24" value="Coffee shop" placeholder="Sample name" spellcheck="false">
 <button type="button" class="pick" id="contacts" aria-label="Select sample contact"><svg><use href="#book"/></svg></button>
 </div>
-<label class="field" for="amount"><span class="mini">Amount</span>
+<label class="field" for="amount"><span class="mini"><span data-pt="Valor">Amount</span></span>
 <span class="money"><input class="amount" id="amount" aria-label="Amount in KAS" inputmode="decimal" value="80" maxlength="16" required><b>KAS</b></span>
 </label>
-<div class="chips" id="presets"><button type="button">30</button><button type="button">80</button><button type="button">150</button><button type="button">Max</button></div>
+<div class="chips" id="presets"><button type="button">30</button><button type="button">80</button><button type="button">150</button><button type="button" data-pt="Máx." data-max>Max</button></div>
 <div class="fee row" id="fee" aria-live="polite"></div>
 <button type="submit" class="primary pill" id="send"></button>
 </form>
@@ -274,7 +319,7 @@ dialog .primary{margin-top:1.2em}
 </section>
 <div class="bridge" aria-hidden="true"><svg><use href="#scan"/></svg></div>
 <section class="master" aria-label="Offline signer simulation inspired by KasSigner">
-<div class="row signlabel"><div class="wordmark"><span>DEMO</span><small>SIGNER</small></div><span class="pair"><svg><use href="#lock"/></svg> Offline master key</span></div>
+<div class="row signlabel"><div class="wordmark"><span>DEMO</span><small data-pt="ASSINADOR">SIGNER</small></div><span class="pair"><svg><use href="#lock"/></svg><span data-pt=" Chave mestre offline"> Offline master key</span></span></div>
 <div class="hardware">
 <div class="bezel"><div class="lcd">
 <div class="lcdhead row"><span class="coin"><svg><use href="#kas"/></svg></span><strong id="title">HOME</strong><span class="pair">85%<svg><use href="#battery"/></svg></span></div>
@@ -284,9 +329,9 @@ dialog .primary{margin-top:1.2em}
 <div class="guide"><svg><use href="#bulb"/></svg><div id="guide"></div></div>
 </section>
 </main>
-<footer class="row"><span class="pair">Simulation only · No real KAS or signatures</span><a href="https://github.com/xpto27845-cmd/cofre-kaspa" class="pair" target="_blank" rel="noopener noreferrer">View on GitHub<svg><use href="#arrow"/></svg></a></footer>
+<footer class="row"><span class="pair"><span data-pt="Simulação · Sem KAS ou assinaturas reais">Simulation only · No real KAS or signatures</span></span><a href="https://github.com/xpto27845-cmd/cofre-kaspa" class="pair" target="_blank" rel="noopener noreferrer"><span data-pt="Ver no GitHub">View on GitHub</span><svg><use href="#arrow"/></svg></a></footer>
 <div id="announce" role="status"></div>
-<dialog id="dialog" aria-labelledby="dlgTitle"><div class="row"><h2 id="dlgTitle"></h2><button id="close" class="circle" aria-label="Close">✕</button></div><div id="info"></div></dialog>
+<dialog id="dialog" aria-labelledby="dlgTitle"><div class="row dialogHead"><h2 id="dlgTitle" tabindex="-1"></h2><div class="language" id="introLang"><button type="button" lang="en" data-lang="en" aria-label="English">EN</button><button type="button" lang="pt-BR" data-lang="pt" aria-label="Português do Brasil">PT-BR</button></div><button id="close" class="circle" aria-label="Close">✕</button></div><div id="info"></div></dialog>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
@@ -296,13 +341,45 @@ const phone = document.querySelector('.phone');
 const master = document.querySelector('.master');
 const bridge = document.querySelector('.bridge');
 const S = 100000000n, LIMIT = 100n*S, FEE = S/1000n; // 100,000 sompi, the cap in examples/args-teste.json
-const RECOVERY = 'Emergency wallet';
-let balance, used, hour, lastMove, hot, log, request, stage;
-const available = () => hour-lastMove >= 24 ? LIMIT : LIMIT-used;
-const format = n => (Number(n)/1e8).toLocaleString('en-US',{maximumFractionDigits:8});
-const kas = n => format(n)+' KAS';
-const max = () => balance>FEE ? balance-FEE : 0n;
-const suggested = () => max() >= 150n*S ? '150 KAS' : 'Max';
+const params=new URLSearchParams(location.search);
+const requested=params.get('lang')||navigator.language||'en';
+let pt=/^pt($|-)/i.test(requested);
+const t=(en,br)=>pt?br:en;
+const recovery=()=>t('Emergency wallet','Carteira de emergência');
+const format=n=>(Number(n)/1e8).toLocaleString(t('en-US','pt-BR'),{maximumFractionDigits:8});
+const inputAmount=n=>(Number(n)/1e8).toFixed(8).replace(/0+$/,'').replace(/\.$/,'').replace('.',t('.',','));
+const kas=n=>format(n)+' KAS';
+const contacts=()=>[t('Coffee shop','Cafeteria'),'Alex',t('Bike shop','Bicicletaria'),t('Groceries','Mercado')];
+const recipientName=tx=>tx.contact>=0?contacts()[tx.contact]:tx.to;
+const available=()=>hour-lastMove>=24?LIMIT:LIMIT-used;
+const max=()=>balance>FEE?balance-FEE:0n;
+const suggested=()=>max()>=150n*S?'150 KAS':t('Max','Máx.');
+let balance,used,hour,lastMove,hot,log,request,stage,devicePage,scenario,message;
+const staticWords=[...document.querySelectorAll('[data-pt]')].map(el=>[el,el.textContent]);
+const labels=[...document.querySelectorAll('[aria-label]')].map(el=>[el,el.getAttribute('aria-label')]);
+function translateLabels(){
+  document.documentElement.lang=t('en','pt-BR');
+  document.title=t('Cofre Kaspa · Wallet simulator','Cofre Kaspa · Simulador de carteira');
+  for(const [el,en] of staticWords)el.textContent=t(en,el.dataset.pt);
+  const aria={'Demo only':'Apenas simulação','How it works':'Como funciona','Reset demo':'Reiniciar simulação','Phone wallet':'Carteira do celular','View activity':'Ver histórico','Select sample contact':'Selecionar contato fictício','Amount in KAS':'Valor em KAS','Offline signer simulation inspired by KasSigner':'Assinador simulado inspirado no KasSigner','Close':'Fechar'};
+  for(const [el,en] of labels) el.setAttribute('aria-label',t(en,aria[en]||en));
+  $('activity').title=t('Activity','Histórico');
+  $('recipient').placeholder=t('Sample name','Nome fictício');
+  for(const el of document.querySelectorAll('[data-lang]'))el.setAttribute('aria-pressed',String(el.dataset.lang===t('en','pt')));
+}
+function setLanguage(next){
+  const before=contacts().indexOf($('recipient').value);
+  pt=next==='pt';
+  if(before>=0)$('recipient').value=contacts()[before];
+  $('amount').value=$('amount').value.replace(/[.,]/,t('.',','));
+  if(location.protocol==='https:'||location.protocol==='http:'){
+    const url=new URL(location.href);
+    url.searchParams.set('lang',next);
+    history.replaceState(null,'',url);
+  }
+  translateLabels();render();
+  if($('dialog').open)welcome();
+}
 function parse(value){
   const m = value.trim().match(/^(\d{1,12})(?:[.,](\d{1,8}))?$/);
   return m ? BigInt(m[1])*S + BigInt((m[2]||'').padEnd(8,'0')) : 0n;
@@ -321,7 +398,7 @@ function pattern(seed){
       if(a>=0&&a<=6&&b>=0&&b<=6&&(a===0||a===6||b===0||b===6||(a>=2&&a<=4&&b>=2&&b<=4))) dots+='M'+x+' '+y+'h1v1h-1z';
     }else if(Math.sin((x+1)*543+(y+1)*1397+seed+x*y*23)>0) dots+='M'+x+' '+y+'h1v1h-1z';
   }
-  return '<svg class="qr" aria-label="Simulated QR only" viewBox="-1 -1 27 27" shape-rendering="crispEdges"><path d="'+dots+'"/></svg>';
+  return '<svg class="qr" aria-label="'+t('Simulated QR only','QR ilustrativo')+'" viewBox="-1 -1 27 27" shape-rendering="crispEdges"><path d="'+dots+'"/></svg>';
 }
 function action(id,text,cls=''){
   return '<button type="button" data-action="'+id+'" class="'+cls+'">'+text+'</button>';
@@ -333,27 +410,83 @@ function guide(title,description){
   $('guide').innerHTML='<strong>'+title+'</strong> <p>'+description+'</p>';
   $('announce').textContent=$('guide').textContent;
 }
+function scenarios(){
+  return [
+    ['pay','arrow',t('Everyday payment','Pagamento comum'),
+      t('Send 80 KAS using just the phone.','Envie 80 KAS usando só o celular.'),
+      t('Tap Send KAS, then Done. You’ll have 19.999 KAS left in the phone budget.','Toque em Enviar KAS e depois em Concluir. Sobrarão 19,999 KAS no limite do celular.')],
+    ['approve','qr',t('Second signature','Segunda assinatura'),
+      t('Try 150 KAS. Approve or reject on the signer.','Teste 150 KAS. Aprove ou recuse no assinador.'),
+      t('Tap Request approval. On the signer, tap Scan and check the payment. Reject it or approve and scan the reply on the phone.','Toque em Pedir aprovação. No assinador, toque em Ler QR e confira o pagamento. Recuse ou aprove e leia a resposta no celular.')],
+    ['wait','clock',t('Budget reset','Reposição do limite'),
+      t('After spending 80 KAS, try 30 KAS before and after 24 h.','Após gastar 80 KAS, compare o envio de 30 KAS antes e depois de 24 h.'),
+      t('80 KAS has already been sent. The phone needs approval for 30 KAS. Tap +24 h and try again with just the phone.','O cenário já descontou 80 KAS e a taxa. Os 30 KAS pedem aprovação. Toque em +24 h e veja se o celular consegue pagar sozinho.')],
+    ['keys','key',t('Lost phone','Celular perdido'),
+      t('Replace the hot key and keep the same remaining budget.','Troque a chave do celular e mantenha o limite restante.'),
+      t('After an 80 KAS payment, tap Replace key on the signer, then Done. Hot 2 inherits the remaining 19.999 KAS.','Após um pagamento de 80 KAS, toque em Trocar chave no assinador e depois em Concluir. A Hot 2 mantém os 19,999 KAS restantes.')],
+    ['recover','shield',t('Emergency recovery','Resgate de emergência'),
+      t('Move the balance to the preset wallet immediately.','Resgate o saldo na hora para a carteira predefinida.'),
+      t('Check the preset destination on the signer. Tap Recover all to move 999.999 simulated KAS and close the vault.','Confira o destino fixo no assinador. Toque em Resgatar tudo para mover 999,999 KAS fictícios e fechar o cofre.')]
+  ];
+}
+function modal(title,body,intro=false){
+  $('dialog').classList.toggle('intro',intro);
+  $('dlgTitle').textContent=title;
+  $('info').innerHTML=body;
+  if(!$('dialog').open){
+    $('dialog').showModal();
+    if(intro)$('dlgTitle').focus({preventScroll:true});
+  }
+}
+function welcome(){
+  const menu=scenarios().map(([id,symbol,title,note])=>'<button type="button" data-test="'+id+'"><span class="symbol">'+icon(symbol)+'</span><span><strong>'+title+'</strong><small>'+note+'</small></span><svg class="chev" aria-hidden="true"><use href="#arrow"/></svg></button>').join('');
+  const intro=t('Start with <b>1,000 KAS</b>. The phone can spend <b>100 KAS</b> including fees. Larger payments need the offline master key. The budget can reset after 24 hours without vault activity.','Você começa com <b>1.000 KAS</b>. O celular pode gastar <b>100 KAS</b> incluindo taxas. Acima disso, a chave mestre offline também precisa aprovar. O limite pode ser reposto após 24 horas sem movimentação.');
+  const busy=!!(log.length||request||scenario||hour||stage==='activity'||devicePage!=='home'||$('amount').value!=='80'||$('recipient').value!==contacts()[0]);
+  modal(t('How it works','Como funciona'),
+    '<p class="summary">'+intro+'</p><p class="safety pair">'+icon('shield')+t('Simulated funds and QR codes. No wallet or camera needed.','Saldo e QR fictícios. Não precisa de carteira nem de câmera.')+'</p>'+
+    '<h3>'+t('Choose a scenario','Escolha um cenário')+'</h3><div class="scenarios">'+menu+'</div>'+
+    (busy?'<p class="restart">'+t('Choosing a scenario restarts the simulation.','Escolher um cenário reinicia a simulação.')+'</p>':'')+
+    '<button class="primary" id="explore">'+(busy?t('Continue current demo','Continuar simulação'):t('Explore on my own','Explorar livremente'))+'</button>',true);
+}
+function startScenario(id){
+  resetState();scenario=id;
+  if(id==='approve')$('amount').value='150';
+  if(id==='wait'||id==='keys'){
+    // Seed the example using the same payment path as a manual spend.
+    settle({n:80n*S,contact:0},false);
+    stage='idle';$('amount').value='30';
+  }
+  if(id==='keys'||id==='recover')devicePage=id;
+  render();
+  if(devicePage==='home')window.scrollTo(0,0);
+  else jump(master);
+}
 function stats(){
   $('balance').textContent=format(balance);
   $('balance').parentNode.style.fontSize=format(balance).length>10?'1.65em':'';
-  $('available').textContent=kas(available())+' left';
+  $('available').textContent=kas(available())+t(' left',' livres');
   $('available').parentNode.style.fontSize=format(available()).length>8?'.69em':'';
   $('progress').style.width=Number(available())/1e8+'%';
-  $('cooldown').textContent=available()===LIMIT?'100 KAS limit · Resets after 24 h of inactivity':'Resets after 24 h without vault activity';
+  $('cooldown').textContent=message==='advanced'?t('Day ','Dia ')+(hour/24+1)+t(' · 24 h elapsed · Ready to spend',' · 24 h depois · Limite disponível'):
+    available()===LIMIT?t('100 KAS limit · Resets after 24 h of inactivity','100 KAS · Repõe após 24 h sem uso'):t('Resets after 24 h without vault activity','Repõe após 24 h sem movimentação');
   $('hot').textContent='Hot '+hot;
   $('advance').disabled=!!request||!balance;
   $('activity').disabled=!!request;
+  const hint=scenarios().find(item=>item[0]===scenario);
+  $('scenarioHint').hidden=!hint||stage!=='idle'||!!message;
+  $('scenarioHint').textContent=hint?hint[4]:'';
 }
 function quote(){
   const n=parse($('amount').value);
-  const error=!$('recipient').value.trim()?'Choose a sample recipient.':!n?'Enter a positive amount.':n>max()?'Insufficient balance including fee.':'';
-  const needs=n+FEE>available() || n===max();
-  for(const button of $('presets').children){
-    button.setAttribute('aria-pressed',n>0n && n===(button.textContent==='Max'?max():parse(button.textContent))?'true':'false');
+  const error=!$('recipient').value.trim()?t('Choose a sample recipient.','Escolha um destinatário fictício.'):!n?t('Enter a positive amount.','Digite um valor positivo.'):n>max()?t('Insufficient balance including fee.','Saldo insuficiente para o valor e a taxa.'):'';
+  const needs=n+FEE>available()||n===max();
+  for(const b of $('presets').children){
+    b.setAttribute('aria-pressed',String(n>0n&&n===(b.hasAttribute('data-max')?max():parse(b.textContent))));
   }
-  $('fee').innerHTML=error?'<span class="error">'+error+'</span>':'<span>'+(needs?'<span class="warn">Master key required</span>':'Simulated fee')+'</span><b>'+(needs?'Fee · ':'')+kas(FEE)+'</b>';
+  const feeLabel=needs?'<span class="warn">'+t('Master key required','Exige chave mestre')+'</span>':t('Simulated fee','Taxa simulada');
+  $('fee').innerHTML=error?'<span class="error">'+error+'</span>':'<span>'+feeLabel+'</span><b>'+(needs?t('Fee · ','Taxa · '):'')+kas(FEE)+'</b>';
   $('send').disabled=!!error;
-  $('send').innerHTML=needs&&!error?icon('qr')+' Request approval':icon('arrow')+' Send KAS';
+  $('send').innerHTML=needs&&!error?icon('qr')+t(' Request approval',' Pedir aprovação'):icon('arrow')+t(' Send KAS',' Enviar KAS');
   return !error;
 }
 function panel(title,body,buttons){
@@ -361,12 +494,12 @@ function panel(title,body,buttons){
   $('screen').innerHTML='<div class="lcdmain">'+body+'</div><div class="actions">'+buttons+'</div>';
 }
 function home(){
-  $('title').textContent='HOME';
+  $('title').textContent=t('HOME','INÍCIO');
   $('screen').innerHTML='<div class="tiles">'+
-    action('scan',icon('qr')+'Scan',stage==='wait'?'attention':'')+
-    action('keys',icon('key')+'Keys')+
-    action('recover',icon('shield')+'Recovery')+
-    action('rules',icon('settings')+'Settings')+'</div>';
+    action('scan',icon('qr')+t('Scan','Ler QR'),stage==='wait'?'attention':'')+
+    action('keys',icon('key')+t('Keys','Chaves'))+
+    action('recover',icon('shield')+t('Recovery','Resgate'))+
+    action('rules',icon('settings')+t('Settings','Ajustes'))+'</div>';
   for(const button of $('screen').querySelectorAll('button')){
     const name=button.dataset.action;
     button.disabled=(!!request&&name!=='scan')||(!max()&&name!=='rules');
@@ -377,136 +510,185 @@ function overlay(html){
   $('overlay').hidden=false;
   $('overlay').innerHTML=html;
 }
-const back=()=>action('home','Back');
-function idle(){
-  stage='idle';request=null;
-  bridge.className='bridge';
+function signerMenu(){
+  const back=action('home',t('Back','Voltar'));
+  switch(devicePage){
+    case 'scan':
+      panel(t('SCAN','LER QR'),'<b>'+t('No request yet','Sem pedido')+'</b><p>'+t('Select '+suggested()+' on the phone to request approval.','Escolha '+suggested()+' no celular e peça aprovação.')+'</p>',back+action('try',t('Try ','Testar ')+suggested(),'yes'));break;
+    case 'keys':
+      panel(t('HOT KEY','CHAVE HOT'),'<b>Hot '+hot+' → Hot '+(hot+1)+'</b><p>'+t('Disable the old phone key?','Desativar a chave anterior?')+'</p><small>'+t('Budget after swap','Limite após troca')+' · '+kas(LIMIT-used)+'</small><small>'+t('Fee ','Taxa ')+kas(FEE)+t(' · Restarts the wait',' · Reinicia a espera')+'</small>',back+action('replace',t('Replace key','Trocar chave'),'yes'));break;
+    case 'recover':
+      panel(t('RECOVERY','RESGATE'),'<b>'+kas(max())+'</b><p>'+t('To ','Para ')+recovery()+'</p><small>'+t('Fixed address · Fee ','Destino fixo · Taxa ')+kas(FEE)+'</small><small>'+t('Immediate · Closes the vault','Imediato · Fecha o cofre')+'</small>',back+action('confirm',t('Recover all','Resgatar tudo'),'danger'));break;
+    case 'rules':
+      panel(t('VAULT RULES','REGRAS'),'<b>'+t('100 KAS limit','Limite de 100 KAS')+'</b><p>'+t('Reset after 24 h of inactivity','Repõe após 24 h sem uso')+'</p><small>'+t('Fixed destination','Destino fixo')+' · '+recovery()+'</small><small>Hot '+hot+t(' · Demo day ',' · Dia da simulação ')+(hour/24+1)+'</small>',back);break;
+    default:home();
+  }
+}
+function requestView(){
+  const dest=safe(recipientName(request));
+  const payment=kas(request.n)+t(' to ',' para ')+dest;
+  const cancel=t('Cancel payment','Cancelar pagamento');
+  if(stage==='wait'){
+    home();
+    const reason=request.n===max()?t('Closing the vault requires both keys.','Fechar o cofre exige as duas chaves.'):t('This exceeds your remaining budget.','O valor supera o limite disponível.');
+    overlay('<h2>'+t('Approval required','Aprovação necessária')+'</h2><p>'+payment+'</p>'+pattern(17)+'<p>'+t('Simulated QR · No camera needed','QR simulado · Sem câmera')+'</p><p>'+reason+'</p>'+action('scan',t('Scan on demo signer','Ler QR no assinador'),'primary')+action('cancel',cancel));
+    guide(t('1 · Scan the request','1 · Leia o pedido'),t('Tap Scan on the offline device to review the amount and recipient.','Toque em Ler QR no assinador para conferir o valor e o destinatário.'));
+  }else if(stage==='review'){
+    panel(t('REVIEW','REVISÃO'),'<b>'+kas(request.n)+'</b><p>'+t('To ','Para ')+dest+'</p><small>'+t('Fee ','Taxa ')+kas(FEE)+' · Total '+kas(request.n+FEE)+'</small><small>'+t('Vault change ','Troco no cofre ')+kas(balance-request.n-FEE)+'</small>',action('reject',t('Reject','Recusar'))+action('approve',t('Approve','Aprovar'),'yes'));
+    overlay('<h2>'+t('Waiting for approval','Aguardando aprovação')+'</h2>'+pattern(17)+'<p>'+payment+'</p><p>'+t('Check the payment on the master device.','Confira o pagamento no assinador.')+'</p>'+action('cancel',cancel,'primary'));
+    guide(t('2 · Verify the payment','2 · Confira o pagamento'),t('Approve just this payment or reject it. Your spending limit stays the same.','Aprove só este pagamento ou recuse. O teto de gastos continua o mesmo.'));
+  }else if(stage==='signed'){
+    panel(t('SIGNED','ASSINADO'),pattern(101)+'<small>'+t('Simulated signature','Assinatura simulada')+'</small>',action('goPhone',t('Return to phone','Voltar ao celular'),'yes'));
+    overlay('<span class="circle">'+icon('scan')+'</span><h2>'+t('Payment approved','Pagamento aprovado')+'</h2><p>'+payment+'</p><p>'+t('Scan the simulated response to finish the payment on the phone.','Leia a resposta simulada para concluir o pagamento no celular.')+'</p>'+action('finish',t('Scan signed QR','Ler QR assinado'),'primary')+action('cancel',t('Discard payment','Descartar pagamento')));
+    guide(t('3 · Return to the phone','3 · Volte ao celular'),t('Tap Scan signed QR on the phone to complete the simulation.','Toque em Ler QR assinado no celular para concluir a simulação.'));
+  }
+}
+function entryText(r){
+  const fee=t(kas(FEE)+' fee','Taxa de '+kas(FEE));
+  if(r.kind==='replace')return [t('Hot key replaced','Chave hot trocada'),'Hot '+(r.hot-1)+t(' disabled · Hot ',' desativada · Hot ')+r.hot+t(' active · Fee paid',' ativa · Taxa paga')];
+  if(r.kind==='recover')return [t('Funds recovered','Resgate concluído'),t('To ','Para ')+recovery()+t(' · Master key · ',' · Chave mestre · ')+fee];
+  return [t('Payment sent','Pagamento enviado'),t('To ','Para ')+recipientName(r)+' · '+(r.signed?t('Both keys','Duas chaves'):'Hot '+r.hot)+' · '+fee];
+}
+function render(){
+  stats();
+  bridge.className='bridge'+(request?' active':'')+(stage==='signed'?' reverse':'');
+  if(request){requestView();return;}
+  signerMenu();
+  if(stage==='receipt'){
+    const [title,note]=entryText(log[0]);
+    overlay('<span class="circle">'+icon('ok')+'</span><h2>'+title+'</h2><div class="big">'+kas(log[0].amount)+'</div><p>'+safe(note)+'</p><p>'+t('Vault balance','Saldo do cofre')+' · '+kas(balance)+'</p>'+action('done',balance?t('Done','Concluir'):t('View vault','Ver cofre'),'primary'));
+    guide(title,safe(note));return;
+  }
+  if(stage==='activity'){
+    const rows=log.map(r=>{
+      const [title,note]=entryText(r);
+      return '<div class="entry"><b>'+title+' · '+kas(r.amount)+'</b><p>'+safe(note)+t(' · Day ',' · Dia ')+(1+r.hour/24)+'</p></div>';
+    }).join('');
+    overlay('<h2>'+t('Vault activity','Histórico do cofre')+'</h2><div id="records">'+(rows||'<p>'+t('No payments yet.','Nenhum pagamento ainda.')+'</p>')+'</div>'+action('done',t('Back to wallet','Voltar à carteira'),'primary'));
+    guide(t('Activity','Histórico'),t('All entries are simulated and disappear when the page reloads.','Os registros são fictícios e somem ao recarregar a página.'));return;
+  }
+  if(!balance){
+    const closed=t('Vault closed','Cofre fechado');
+    overlay('<span class="circle">'+icon('lock')+'</span><h2>'+closed+'</h2><p>'+t('There are no simulated funds left in this vault.','Não há saldo fictício neste cofre.')+'</p>'+action('reset',t('Start over','Recomeçar'),'primary'));
+    guide(closed,t('Reset the demo to start with 1,000 KAS again.','Reinicie a demo para voltar a 1.000 KAS.'));return;
+  }
   $('overlay').hidden=true;
   $('overlay').replaceChildren();
   $('walletCard').hidden=$('pay').hidden=false;
-  stats();quote();home();
-  if(!balance){
-    overlay('<span class="circle">'+icon('lock')+'</span><h2>Vault closed</h2><p>There are no simulated funds left in this vault.</p>'+action('reset','Start over','primary'));
-    guide('Vault closed','Reset the demo to start with 1,000 KAS again.');
-  }else if(!max()){
-    guide('Balance below the fee threshold','The remaining balance cannot cover a payment and the simulated fee. Reset the demo to try again.');
-  }else guide('Try a second signature','Select '+action('try',suggested())+' on the phone to request approval. Review the payment here before approving it.');
+  quote();
+  if(!max()){
+    guide(t('Balance too low','Saldo insuficiente'),t('Reset the demo to cover the simulated fee.','Reinicie a simulação para cobrir a taxa.'));
+  }else if(message==='advanced'){
+    guide(t('Budget available','Limite disponível'),t('24 hours passed without activity. The next hot payment can start a fresh budget.','Após 24 horas sem uso, a chave hot pode usar o limite completo no próximo pagamento.'));
+  }else if(message==='reject'||message==='cancel'){
+    const title=message==='reject'?t('Payment rejected','Pagamento recusado'):t('Payment canceled','Pagamento cancelado');
+    guide(title,t('Your balance and budget are unchanged.','Seu saldo e seu limite continuam iguais.'));
+    $('fee').innerHTML='<span class="warn">'+title+'</span><b>'+t('No fee','Sem taxa')+'</b>';
+  }else if(scenario){
+    const item=scenarios().find(row=>row[0]===scenario);
+    guide(item[2],item[4]);
+  }else guide(t('Try a second signature','Teste a segunda assinatura'),t('Select ','Escolha ')+action('try',suggested())+t(' on the phone to request approval. Review the payment here before approving it.',' no celular para pedir aprovação. Confira o pagamento aqui antes de aprovar.'));
 }
-function reset(scroll=true){
+function idle(){
+  request=null;stage='idle';devicePage='home';message='';scenario='';
+}
+function resetState(){
   balance=1000n*S;used=0n;hour=0;lastMove=0;hot=1;log=[];
-  $('pay').reset();idle();if(scroll)jump(phone);
+  $('pay').reset();$('recipient').value=contacts()[0];idle();
 }
-function receipt(title,amount,note){
-  log.unshift({title,amount,note,hour});
-  idle();
-  overlay('<span class="circle">'+icon('ok')+'</span><h2>'+safe(title)+'</h2><div class="big">'+kas(amount)+'</div><p>'+safe(note)+'</p><p>Vault balance · '+kas(balance)+'</p>'+action('done',balance?'Done':'View vault','primary'));
-  guide(title,safe(note));jump(phone);
+function receipt(record){
+  log.unshift({...record,hour,hot});
+  idle();stage='receipt';
 }
 function settle(tx,signed){
   const debit=tx.n+FEE;
-  if(!signed && hour-lastMove>=24)used=0n;
+  if(!signed&&hour-lastMove>=24)used=0n;
   used=used+debit>LIMIT?LIMIT:used+debit;
   balance-=debit;lastMove=hour;
-  receipt('Payment sent',tx.n,'To '+tx.to+' · '+(signed?'Both keys':'Hot '+hot)+' · '+kas(FEE)+' fee');
+  receipt({...tx,kind:'payment',amount:tx.n,signed});
 }
 function prepare(event){
   event.preventDefault();
   if(stage!=='idle'||!quote())return;
-  const tx={n:parse($('amount').value),to:$('recipient').value.trim()};
-  if(tx.n+FEE<=available()&&tx.n<max()){settle(tx,false);return;}
-  request=tx;stage='wait';stats();home();
-  bridge.className='bridge active';
-  overlay('<h2>Approval required</h2><p>'+kas(tx.n)+' to '+safe(tx.to)+'</p>'+pattern(17)+'<p>Simulated QR · No camera needed</p><p>'+(tx.n===max()?'Closing the vault requires both keys.':'This exceeds your remaining budget.')+'</p>'+action('scan','Scan on demo signer','primary')+action('cancel','Cancel payment'));
-  guide('1 · Scan the request','Tap Scan on the offline device to review the amount and recipient.');jump(master);
-}
-function review(){
-  stage='review';
-  panel('REVIEW', '<b>'+kas(request.n)+'</b><p>To '+safe(request.to)+'</p><small>Fee '+kas(FEE)+' · Total '+kas(request.n+FEE)+'</small><small>Vault change '+kas(balance-request.n-FEE)+'</small>',action('reject','Reject')+action('approve','Approve','yes'));
-  overlay('<h2>Waiting for approval</h2>'+pattern(17)+'<p>'+kas(request.n)+' to '+safe(request.to)+'</p><p>Check the payment on the master device.</p>'+action('cancel','Cancel payment','primary'));
-  guide('2 · Verify the payment','Approve just this payment or reject it. Your spending limit stays the same.');jump(master);
-}
-function signed(){
-  stage='signed';bridge.className='bridge active reverse';
-  panel('SIGNED',pattern(101)+'<small>Simulated signature</small>',action('goPhone','Return to phone','yes'));
-  overlay('<span class="circle">'+icon('scan')+'</span><h2>Payment approved</h2><p>'+kas(request.n)+' to '+safe(request.to)+'</p><p>Scan the simulated response to finish the payment on the phone.</p>'+action('finish','Scan signed QR','primary')+action('cancel','Discard payment'));
-  guide('3 · Return to the phone','Tap Scan signed QR on the phone to complete the simulation.');jump(phone);
-}
-function showLog(){
-  const rows=log.map(r=>'<div class="entry"><b>'+safe(r.title)+' · '+kas(r.amount)+'</b><p>'+safe(r.note)+' · Day '+(1+r.hour/24)+'</p></div>').join('');
-  overlay('<h2>Vault activity</h2><div id="records">'+(rows||'<p>No payments yet.</p>')+'</div>'+action('done','Back to wallet','primary'));
-}
-function modal(title,body){
-  $('dlgTitle').textContent=title;$('info').innerHTML=body;$('dialog').showModal();
+  const to=$('recipient').value.trim();
+  const tx={n:parse($('amount').value),to,contact:contacts().indexOf(to)};
+  if(tx.n+FEE<=available()&&tx.n<max()){
+    settle(tx,false);
+  }else{
+    idle();request=tx;stage='wait';
+  }
+  render();jump(request?master:phone);
 }
 function run(id){
-  if(id==='reset'){reset();return;}
+  let target=phone;
   if(request){
-    if(id==='scan'&&stage==='wait')review();
-    if(id==='approve'&&stage==='review')signed();
-    if(id==='goPhone'&&stage==='signed'){
+    if(id==='scan'&&stage==='wait'){stage='review';target=master;}
+    else if(id==='approve'&&stage==='review')stage='signed';
+    else if(id==='goPhone'&&stage==='signed'){
       jump(phone);
       const finish=$('overlay').querySelector('[data-action=finish]');
       finish.focus({preventScroll:true});
       finish.animate([{boxShadow:'0 0 0 4px #78e4ce82'},{boxShadow:'0 0 0 0 transparent'}],{duration:850});
-    }
-    if(id==='finish'&&stage==='signed')settle(request,true);
-    if(id==='reject'||id==='cancel'){
-      idle();guide(id==='reject'?'Payment rejected':'Payment canceled','Your balance and budget are unchanged.');jump(phone);
-      $('fee').innerHTML='<span class="warn">'+(id==='reject'?'Payment rejected':'Payment canceled')+'</span><b>No fee</b>';
-    }
-    return;
-  }
-  switch(id){
-    case 'done': idle();jump(phone);break;
-    case 'home': home();break;
+      return;
+    }else if(id==='finish'&&stage==='signed')settle(request,true);
+    else if(id==='reject'||id==='cancel'){idle();message=id;}
+    else return;
+  }else switch(id){
+    case 'reset':resetState();break;
+    case 'done':idle();break;
+    case 'scan':case 'keys':case 'recover':case 'rules':case 'home':
+      devicePage=id;target=master;
+      if(scenario&&scenario!==id)scenario='';
+      break;
     case 'try':
-      idle();$('amount').value=suggested()==='Max'?format(max()).replaceAll(',',''):'150';quote();jump(phone);$('amount').focus({preventScroll:true});break;
-    case 'scan':
-      panel('SCAN','<b>No request yet</b><p>Select '+suggested()+' on the phone to request approval.</p>',back()+action('try','Try '+suggested(),'yes'));break;
-    case 'keys':
-      panel('HOT KEY','<b>Hot '+hot+' → Hot '+(hot+1)+'</b><p>Disable the old phone key?</p><small>Budget after swap · '+kas(LIMIT-used)+'</small><small>Fee '+kas(FEE)+' · Restarts the wait</small>',back()+action('replace','Replace key','yes'));break;
+      idle();$('amount').value=max()>=150n*S?'150':inputAmount(max());break;
     case 'replace':
-      if(balance<=FEE)return;
+      if(balance<=FEE||devicePage!=='keys')return;
       hot++;balance-=FEE;lastMove=hour;
-      receipt('Hot key replaced',FEE,'Hot '+(hot-1)+' disabled · Hot '+hot+' active · Fee paid');break;
-    case 'recover':
-      panel('RECOVERY','<b>'+kas(max())+'</b><p>To '+RECOVERY+'</p><small>Fixed address · Fee '+kas(FEE)+'</small><small>Immediate · Closes the vault</small>',back()+action('confirm','Recover all','danger'));break;
+      receipt({kind:'replace',amount:FEE});break;
     case 'confirm': {
-      if(balance<=FEE)return;
-      const n=max();balance=0n;
-      receipt('Funds recovered',n,'To '+RECOVERY+' · Master key · '+kas(FEE)+' fee');break;
+      if(balance<=FEE||devicePage!=='recover')return;
+      const amount=max();balance=0n;
+      receipt({kind:'recover',amount});break;
     }
-    case 'rules':
-      panel('VAULT RULES','<b>100 KAS limit</b><p>Reset after 24 h of inactivity</p><small>Fixed destination · '+RECOVERY+'</small><small>Hot '+hot+' · Demo day '+(hour/24+1)+'</small>',back());break;
+    default:return;
   }
+  render();jump(target);
 }
 document.addEventListener('click',event=>{
-  const button=event.target.closest('button[data-action]');
-  if(button&&!button.disabled)run(button.dataset.action);
+  const b=event.target.closest('button');
+  if(!b||b.disabled)return;
+  if(b.dataset.action)run(b.dataset.action);
+  if(b.dataset.lang)setLanguage(b.dataset.lang);
 });
 $('pay').addEventListener('submit',prepare);
-$('pay').addEventListener('input',quote);
+function updateQuote(){
+  if(message||scenario){
+    message='';scenario='';render();
+  }else quote();
+}
+$('pay').addEventListener('input',updateQuote);
 $('presets').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
-  $('amount').value=b.textContent==='Max'?format(max()).replaceAll(',',''):b.textContent;quote();
+  $('amount').value=b.hasAttribute('data-max')?inputAmount(max()):b.textContent;
+  updateQuote();
 });
-$('reset').onclick=reset;
+$('reset').onclick=()=>{resetState();render();jump(phone);};
 $('advance').onclick=()=>{
   if(request||!balance)return;
-  hour+=24;idle();
-  guide('Day '+(1+hour/24)+' · Budget available','24 hours passed without activity. The next hot payment can start a fresh budget.');
-  $('cooldown').textContent='Day '+(1+hour/24)+' · 24 h elapsed · Ready to spend';
+  hour+=24;idle();message='advanced';render();jump(phone);
 };
-$('activity').onclick=showLog;
+$('activity').onclick=()=>{stage='activity';render();};
 $('close').onclick=()=>$('dialog').close();
-$('contacts').onclick=()=>modal('Sample contacts',['Coffee shop','Alex','Bike shop','Groceries'].map(name=>'<button class="contact">'+icon('person')+name+'</button>').join(''));
+$('contacts').onclick=()=>modal(t('Sample contacts','Contatos fictícios'),contacts().map(name=>'<button class="contact">'+icon('person')+name+'</button>').join(''));
 $('info').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;
-  if(b.classList.contains('contact')){$('recipient').value=b.textContent;quote();}
   $('dialog').close();
+  if(b.dataset.test)startScenario(b.dataset.test);
+  if(b.classList.contains('contact')){$('recipient').value=b.textContent;updateQuote();}
 };
-$('helpBtn').onclick=()=>modal('How it works','<p><b>Phone wallet</b><br>Try sending 80 KAS. The simulated '+kas(FEE)+' fee counts toward your 100 KAS budget. Use +24 h to simulate a day without activity.</p><p><b>Offline master key</b><br>Try 150 KAS. Scan, check the details and approve or reject on the simulated device. Use Keys to replace a lost phone or Recovery to send everything to the preset wallet.</p><p>This independent mockup is inspired by KasSigner. The funds and QR patterns are fictional. It never accesses a camera, device or network wallet. Enter sample names only.</p><button class="primary">Got it</button>');
-reset(false);
+$('helpBtn').onclick=welcome;
+translateLabels();resetState();render();welcome();
 </script>
 </body>
 </html>

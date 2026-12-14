@@ -4,3 +4,7 @@ cofre-test-*.json
 .env*
 *.pem
 *.key
+
+# Local GitHub Pages preview output
+/_site/
+/.jekyll-cache/
