@@ -16,9 +16,28 @@ Quero pagar pequenas despesas com KAS pelo celular e manter a chave mestre offli
 
 Sou usuário da Kaspa. Não sou desenvolvedor nem builder. Descrevi como gostaria de usar a carteira e experimentei os fluxos no navegador. Usei IA (Codex) para escrever o contrato, o simulador e a documentação. Estou aprendendo com *vibe coding* e gostaria de ouvir quem trabalha com Kaspa.
 
-## Regras de gasto
+## O que eu escolho ao criar o cofre?
 
-Neste exemplo, a chave do celular (hot) tem **100 KAS de limite**, incluindo as taxas dos pagamentos. Para esvaziar o cofre, a chave mestre sempre precisa assinar, mesmo se o valor estiver dentro do limite.
+**Eu decido quanto o celular pode gastar sozinho, quanto tempo o cofre precisa ficar sem movimentação para repor o limite e qual endereço recebe o resgate.** Também escolho a taxa máxima por transação.
+
+| Minha escolha | Exemplo do simulador |
+| --- | --- |
+| Limite de gasto do celular | 100 KAS, incluindo as taxas dos pagamentos |
+| Tempo sem movimentação para repor o limite | 24 horas |
+| Endereço de emergência | Um único endereço, identificado como “Carteira de emergência” |
+| Taxa máxima por transação | 0,001 KAS |
+
+Eu poderia escolher, por exemplo, **50 KAS e 48 horas** para outro cofre. O simulador já vem com os valores da tabela e não pede um endereço real. Neste protótipo, essas escolhas ficam fixas depois da criação. Posso trocar a chave do celular sem mudar as regras.
+
+## Como funciona o resgate de emergência?
+
+Se eu perder o celular e quiser retirar tudo, **basta a chave mestre offline**. Posso resgatar na hora, mesmo que já tenha gasto todo o limite. A espera vale apenas para repor o limite do celular.
+
+O saldo inteiro, descontada a taxa, vai **somente para o endereço que escolhi ao criar o cofre**. Na hora do resgate, posso conferir o destino, mas não posso trocá-lo. O resgate fecha o cofre.
+
+## Quem assina cada operação?
+
+A chave do celular (hot) nunca pode esvaziar o cofre sozinha, mesmo dentro do limite.
 
 | O que quero fazer | Quem assina | Resultado esperado |
 | --- | --- | --- |
@@ -46,7 +65,7 @@ Neste exemplo, a chave do celular (hot) tem **100 KAS de limite**, incluindo as 
 | Segunda assinatura | Peça aprovação para 150 KAS. Toque em **Ler QR** no assinador. Teste **Recusar** ou escolha **Aprovar** e depois **Ler QR assinado** no celular. |
 | Reposição do limite | O cenário já inclui um pagamento de 80 KAS. Confira se 30 KAS exigem aprovação antes e depois de tocar em **+24 h**. |
 | Celular perdido | Troque a chave após um pagamento de 80 KAS. A nova hot mantém os 19,999 KAS disponíveis. |
-| Resgate de emergência | Confira o destino fixo e toque em **Resgatar tudo**. O cofre fecha e a carteira de emergência recebe 999,999 KAS. |
+| Resgate de emergência | No assinador, confira o destino de exemplo (“Carteira de emergência”) e toque em **Resgatar tudo**. O cofre fecha e a carteira de emergência recebe 999,999 KAS. |
 
 No celular, role para baixo para ver o assinador simulado.
 

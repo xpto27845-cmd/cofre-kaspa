@@ -240,6 +240,13 @@ html:lang(pt) .fee{font-size:.77em}
  .scenarios button{padding:9px;gap:9px}.scenarios small{font-size:12px}.scenarios strong{font-size:14px}
  .intro .safety{font-size:12px}
 }
+@media(min-width:761px) and (max-height:850px){
+ #dialog.intro{width:min(620px,94vw);padding:16px 22px;max-height:96dvh}
+ .intro .summary{margin:9px 0;font-size:14px}
+ .intro h3{margin:12px 0 7px}
+ .scenarios button{padding:7px 11px}
+ .intro .primary{margin-top:10px}
+}
 @media(max-width:379px){
  .tools{gap:2px}.tools .pill svg,.brand svg{display:none}
  .tools .language button{padding:0 5px}.intro .language button{padding:0 6px;min-width:29px}
@@ -425,8 +432,8 @@ function scenarios(){
       t('Replace the hot key and keep the same remaining budget.','Troque a chave do celular e mantenha o limite restante.'),
       t('After an 80 KAS payment, tap Replace key on the signer, then Done. Hot 2 inherits the remaining 19.999 KAS.','Após um pagamento de 80 KAS, toque em Trocar chave no assinador e depois em Concluir. A Hot 2 mantém os 19,999 KAS restantes.')],
     ['recover','shield',t('Emergency recovery','Resgate de emergência'),
-      t('Move the balance to the preset wallet immediately.','Resgate o saldo na hora para a carteira predefinida.'),
-      t('Check the preset destination on the signer. Tap Recover all to move 999.999 simulated KAS and close the vault.','Confira o destino fixo no assinador. Toque em Resgatar tudo para mover 999,999 KAS fictícios e fechar o cofre.')]
+      t('Use the master key to send all funds immediately to the address you chose at setup.','Com a chave mestre, o saldo vai na hora para o endereço que você escolheu ao criar o cofre.'),
+      t('You only need the master key. No phone or waiting period required. Funds can only go to the address you chose at setup. Check it on the signer, then tap Recover all to close the vault.','Basta a chave mestre, sem celular e sem esperar 24 horas. Confira o endereço escolhido na criação do cofre. Ele não pode ser alterado. Toque em Resgatar tudo para fechar o cofre.')]
   ];
 }
 function modal(title,body,intro=false){
@@ -440,10 +447,17 @@ function modal(title,body,intro=false){
 }
 function welcome(){
   const menu=scenarios().map(([id,symbol,title,note])=>'<button type="button" data-test="'+id+'"><span class="symbol">'+icon(symbol)+'</span><span><strong>'+title+'</strong><small>'+note+'</small></span><svg class="chev" aria-hidden="true"><use href="#arrow"/></svg></button>').join('');
-  const intro=t('Start with <b>1,000 KAS</b>. The phone can spend <b>100 KAS</b> including fees. Larger payments need the offline master key. The budget can reset after 24 hours without vault activity.','Você começa com <b>1.000 KAS</b>. O celular pode gastar <b>100 KAS</b> incluindo taxas. Acima disso, a chave mestre offline também precisa aprovar. O limite pode ser reposto após 24 horas sem movimentação.');
+  const intro=t(
+    '<b>You set the rules</b> when you create the vault. You choose the phone’s spending limit, the wait before it resets, the maximum fee and the emergency address.',
+    'Ao criar o cofre, <b>você define</b> o limite de gasto do celular, o prazo para repor o limite, a taxa máxima e o endereço de emergência.'
+  );
+  const example=t(
+    'This demo starts with <b>1,000 KAS</b>. The phone can spend <b>100 KAS</b> including fees. Spending more requires the offline master key. The budget can reset after <b>24 hours</b> without vault activity.',
+    'O exemplo começa com 1.000 KAS. O limite do celular é de <b>100 KAS</b>, incluindo taxas. Acima disso, a chave mestre offline também assina. O limite pode voltar após <b>24 h</b> sem movimentação.'
+  );
   const busy=!!(log.length||request||scenario||hour||stage==='activity'||devicePage!=='home'||$('amount').value!=='80'||$('recipient').value!==contacts()[0]);
   modal(t('How it works','Como funciona'),
-    '<p class="summary">'+intro+'</p><p class="safety pair">'+icon('shield')+t('Simulated funds and QR codes. No wallet or camera needed.','Saldo e QR fictícios. Não precisa de carteira nem de câmera.')+'</p>'+
+    '<p class="summary">'+intro+'</p><p class="summary">'+example+'</p><p class="safety pair">'+icon('shield')+t('Simulated funds and QR codes. No wallet or camera needed.','Saldo e QR fictícios. Não precisa de carteira nem de câmera.')+'</p>'+
     '<h3>'+t('Choose a scenario','Escolha um cenário')+'</h3><div class="scenarios">'+menu+'</div>'+
     (busy?'<p class="restart">'+t('Choosing a scenario restarts the simulation.','Escolher um cenário reinicia a simulação.')+'</p>':'')+
     '<button class="primary" id="explore">'+(busy?t('Continue current demo','Continuar simulação'):t('Explore on my own','Explorar livremente'))+'</button>',true);
@@ -518,9 +532,9 @@ function signerMenu(){
     case 'keys':
       panel(t('HOT KEY','CHAVE HOT'),'<b>Hot '+hot+' → Hot '+(hot+1)+'</b><p>'+t('Disable the old phone key?','Desativar a chave anterior?')+'</p><small>'+t('Budget after swap','Limite após troca')+' · '+kas(LIMIT-used)+'</small><small>'+t('Fee ','Taxa ')+kas(FEE)+t(' · Restarts the wait',' · Reinicia a espera')+'</small>',back+action('replace',t('Replace key','Trocar chave'),'yes'));break;
     case 'recover':
-      panel(t('RECOVERY','RESGATE'),'<b>'+kas(max())+'</b><p>'+t('To ','Para ')+recovery()+'</p><small>'+t('Fixed address · Fee ','Destino fixo · Taxa ')+kas(FEE)+'</small><small>'+t('Immediate · Closes the vault','Imediato · Fecha o cofre')+'</small>',back+action('confirm',t('Recover all','Resgatar tudo'),'danger'));break;
+      panel(t('RECOVERY','RESGATE'),'<b>'+kas(max())+'</b><p>'+t('To ','Para ')+recovery()+'</p><small>'+t('Address you chose at setup','Você escolheu o destino ao criar o cofre')+'</small><small>'+t('Closes vault now · Fee ','Fecha o cofre · Taxa ')+kas(FEE)+'</small>',back+action('confirm',t('Recover all','Resgatar tudo'),'danger'));break;
     case 'rules':
-      panel(t('VAULT RULES','REGRAS'),'<b>'+t('100 KAS limit','Limite de 100 KAS')+'</b><p>'+t('Reset after 24 h of inactivity','Repõe após 24 h sem uso')+'</p><small>'+t('Fixed destination','Destino fixo')+' · '+recovery()+'</small><small>Hot '+hot+t(' · Demo day ',' · Dia da simulação ')+(hour/24+1)+'</small>',back);break;
+      panel(t('YOUR RULES','SUAS REGRAS'),'<b>'+t('100 KAS limit','Limite de 100 KAS')+'</b><p>'+t('Reset after 24 h of inactivity','Repõe após 24 h sem uso')+'</p><small>'+t('You chose','Você escolheu')+' · '+recovery()+'</small><small>Hot '+hot+t(' · Demo day ',' · Dia da simulação ')+(hour/24+1)+'</small>',back);break;
     default:home();
   }
 }

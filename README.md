@@ -16,9 +16,28 @@ I'd like to make small payments from my phone and keep the master key offline. I
 
 I'm a Kaspa user. I'm not a developer or a builder. I described how I'd like the wallet to work and tried the flows in a browser. I used AI (Codex) to write the contract, demo and documentation. I'm learning through *vibe coding* and would appreciate feedback from people who work on Kaspa.
 
-## Spending rules
+## What do I choose when I create my vault?
 
-The example gives the phone's hot key a **100 KAS budget**, including payment fees. Emptying the vault always requires the master key, even within budget.
+**I decide how much my phone can spend on its own, how long the vault must stay inactive before the budget can reset, and which address receives emergency funds.** I also choose the maximum fee per transaction.
+
+| My choice | Demo example |
+| --- | --- |
+| Phone spending limit | 100 KAS, including payment fees |
+| Inactivity period before a reset | 24 hours |
+| Emergency address | One address labeled “Emergency wallet” |
+| Maximum fee per transaction | 0.001 KAS |
+
+I could choose **50 KAS and 48 hours** for another vault. The demo uses the values above and never asks for a real address. In this prototype, these choices stay fixed for the life of the vault. I can replace the phone key without changing the rules.
+
+## How does emergency recovery work?
+
+If I lose my phone and want to withdraw everything, **all I need is the offline master key**. I can recover the funds immediately, even if the phone has spent its entire budget. The waiting period only applies to resetting the phone budget.
+
+The full balance minus the fee goes **only to the address I chose when I created the vault**. I can check the destination during recovery, but I can’t change it. Recovery closes the vault.
+
+## Who signs each transaction?
+
+The phone’s hot key can never empty the vault on its own, even within budget.
 
 | What I want to do | Required signatures | Intended result |
 | --- | --- | --- |
@@ -46,7 +65,7 @@ The example gives the phone's hot key a **100 KAS budget**, including payment fe
 | Second signature | Request approval for 150 KAS. Tap **Scan** on the signer. Try **Reject**, or **Approve** and then **Scan signed QR** on the phone. |
 | Budget reset | An 80 KAS payment is already recorded. Check whether 30 KAS needs approval before and after tapping **+24 h**. |
 | Lost phone | Replace the hot key after an 80 KAS payment. The new key has 19.999 KAS left to spend. |
-| Emergency recovery | Check the preset destination, then tap **Recover all**. The vault closes and the emergency wallet receives 999.999 KAS. |
+| Emergency recovery | On the signer, check the sample destination (“Emergency wallet”) and tap **Recover all**. The vault closes and the emergency wallet receives 999.999 KAS. |
 
 On a phone, scroll down to see the simulated signer.
 
